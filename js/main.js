@@ -24,7 +24,7 @@
   const domainsWrap = $('#domains');
   const domainsSticky = $('#domains-sticky');
   const domainsTrack = $('#domains-track');
-  const domainSlides = domainsSticky ? $$('.domain-slide', domainsSticky) : [];
+  let domainSlides = domainsSticky ? $$('.domain-slide', domainsSticky) : [];
   const postsSec = $('#posts');
   const toTopBtn = $('#to-top-btn');
   const progressBar = $('#reading-progress');
@@ -216,8 +216,49 @@
     history.replaceState(null, '', location.pathname + location.hash);
   }
 
+  /* ---------- 1b. Thermal Power Saving: Pause Off-Screen & Unfocused SVG Waves ---------- */
+  let isWindowFocused = document.hasFocus ? document.hasFocus() : true;
+  const syncWindowBlurClass = () => {
+    document.documentElement.classList.toggle('is-window-blurred', !isWindowFocused || document.hidden);
+  };
+  window.addEventListener('focus', () => {
+    isWindowFocused = true;
+    syncWindowBlurClass();
+  }, { passive: true });
+  window.addEventListener('blur', () => {
+    isWindowFocused = false;
+    syncWindowBlurClass();
+  }, { passive: true });
+  document.addEventListener('visibilitychange', syncWindowBlurClass);
+
+  if ('IntersectionObserver' in window) {
+    const waveObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        entry.target.classList.toggle('is-in-view', entry.isIntersecting);
+      });
+    }, { threshold: 0 });
+    $$('.waves').forEach((w) => waveObserver.observe(w));
+  } else {
+    $$('.waves').forEach((w) => w.classList.add('is-in-view'));
+  }
+
+  function syncBackgroundPower() {
+    if (window.CausticsEngine && typeof window.CausticsEngine.syncActivity === 'function') {
+      window.CausticsEngine.syncActivity();
+    }
+    if (typeof window.__meltlisSyncHomeMediaPower === 'function') {
+      window.__meltlisSyncHomeMediaPower();
+    }
+  }
+
+  function pauseVideosIn(container) {
+    if (!container) return;
+    $$('video', container).forEach((v) => {
+      if (!v.paused) v.pause();
+    });
+  }
+
   /* ---------- 2. Continuous Ocean Gradient + Native Sticky Horizontal Highlight ---------- */
-  const thresholds = [0.27, 0.53, 0.78];
   let maxTrackShift = 0;
 
   const OCEAN_KEYS = [
@@ -260,6 +301,7 @@
 
   function layoutDomains() {
     if (!domainsWrap || !domainsSticky || !domainsTrack) return;
+    domainSlides = $$('.domain-slide', domainsSticky);
     if (!isDesktopDomains()) {
       domainsWrap.style.height = '';
       domainsTrack.style.transform = '';
@@ -267,9 +309,10 @@
       return;
     }
     maxTrackShift = Math.max(360, domainsTrack.scrollWidth - window.innerWidth + 96);
-    domainsWrap.style.height = `${Math.round(window.innerHeight + maxTrackShift * 1.15)}px`;
+    domainsWrap.style.height = `${Math.round(window.innerHeight + maxTrackShift * 1.06)}px`;
     updateDomainsOnScroll();
   }
+  window.__meltlisRefreshDomains = layoutDomains;
 
   function updateDomainsOnScroll() {
     if (!domainsWrap || !domainsSticky || !domainsTrack) return;
@@ -295,10 +338,8 @@
     domainsTrack.style.transform = `translate3d(${(-progress * maxTrackShift).toFixed(2)}px, 0, 0)`;
     domainsSticky.style.background = sampleOceanGradient(progress);
 
-    let domainIdx = 0;
-    for (let i = 0; i < thresholds.length; i++) {
-      if (progress >= thresholds[i]) domainIdx = i + 1;
-    }
+    const slideCount = Math.max(1, domainSlides.length);
+    const domainIdx = Math.min(slideCount - 1, Math.floor(progress * slideCount));
     domainSlides.forEach((sl, idx) => {
       sl.classList.toggle('active', idx === domainIdx);
     });
@@ -763,10 +804,13 @@
     let hh = 1;
     let hdpr = 1;
     let active = false;
+    let headerInViewport = true;
     let raf = 0;
+    let lastPaintMs = 0;
+    const HEADER_STAR_INTERVAL_MS = 41.6; // 24 FPS gentle twinkle
 
     function resize() {
-      hdpr = Math.min(window.devicePixelRatio || 1, 2);
+      hdpr = Math.min(window.devicePixelRatio || 1, 1.5);
       hw = Math.max(1, canvasEl.clientWidth || window.innerWidth);
       hh = Math.max(1, canvasEl.clientHeight || window.innerHeight);
       const tw = Math.floor(hw * hdpr);
@@ -795,16 +839,30 @@
         hCtx.fill();
       }
       hCtx.globalAlpha = 1;
+      lastPaintMs = performance.now();
     }
 
-    function loop() {
-      if (!active || document.hidden) {
+    function canAnimate() {
+      return active && headerInViewport && !document.hidden && isWindowFocused && !reduceMotion;
+    }
+
+    function loop(nowMs) {
+      if (!canAnimate()) {
         raf = 0;
         return;
       }
-      paintFrame();
-      if (!reduceMotion) raf = requestAnimationFrame(loop);
-      else raf = 0;
+      if (nowMs - lastPaintMs >= HEADER_STAR_INTERVAL_MS) {
+        paintFrame();
+      }
+      raf = requestAnimationFrame(loop);
+    }
+
+    if ('IntersectionObserver' in window) {
+      const hio = new IntersectionObserver((entries) => {
+        headerInViewport = entries[0].isIntersecting;
+        if (canAnimate() && !raf) raf = requestAnimationFrame(loop);
+      }, { threshold: 0 });
+      hio.observe(canvasEl);
     }
 
     window.addEventListener('resize', () => {
@@ -814,18 +872,19 @@
       }
     }, { passive: true });
 
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && active && !raf && !reduceMotion) {
-        raf = requestAnimationFrame(loop);
-      }
-    });
+    const resumeIfAllowed = () => {
+      if (canAnimate() && !raf) raf = requestAnimationFrame(loop);
+    };
+    document.addEventListener('visibilitychange', resumeIfAllowed);
+    window.addEventListener('focus', resumeIfAllowed, { passive: true });
 
     return {
       start() {
         active = true;
+        headerInViewport = true;
         resize();
         paintFrame();
-        if (!raf && !reduceMotion) raf = requestAnimationFrame(loop);
+        if (canAnimate() && !raf) raf = requestAnimationFrame(loop);
       },
       stop() {
         active = false;
@@ -1115,6 +1174,9 @@
     spaEl.setAttribute('aria-hidden', 'false');
     spaEl.scrollTop = 0;
     document.documentElement.classList.add('spa-subpage-open', 'tide-leaving');
+    const spaWavesSvg = $('.waves', spaEl);
+    if (spaWavesSvg) spaWavesSvg.classList.add('is-in-view');
+    syncBackgroundPower();
 
     if (spaStars) spaStars.start();
 
@@ -1268,6 +1330,7 @@
 
       setTimeout(() => {
         if (spaState !== 'swapping') return;
+        pauseVideosIn(spaProse);
         hydrateSpaView(nextKind, nextSlug);
         if (pushHistory && window.history && history.pushState) {
           const nextUrl = nextKind === 'resume' ? 'resume.html' : `post.html?slug=${encodeURIComponent(currentSpaSlug)}`;
@@ -1354,7 +1417,9 @@
     }
 
     // 2. Position live <main> underneath #spa-subpage to exact destination scrollY and paint stars/caustics!
+    pauseVideosIn(spaProse);
     document.documentElement.classList.remove('spa-subpage-open', 'tide-leaving');
+    syncBackgroundPower();
     layoutDomains();
 
     let destY = 0;
@@ -1483,8 +1548,10 @@
     if (spaMain) spaMain.style.marginTop = `${Math.round(rawTop - pinTop)}px`;
 
     // Stage starry sky over lower ocean underneath before ebbing so white wave drops seamlessly into the seascape!
+    pauseVideosIn(spaProse);
     document.documentElement.classList.remove('spa-subpage-open', 'tide-leaving', 'skip-intro', 'ebb-to-about');
     document.documentElement.classList.add('is-loading');
+    syncBackgroundPower();
     window.scrollTo(0, 0);
     waterStage.style.transition = 'none';
     waterStage.style.transform = '';

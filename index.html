@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <meta property="og:image" content="https://meltlis.github.io/assets/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=20261231j">
+  <link rel="stylesheet" href="css/style.css?v=20261231n">
   <script>
     (function () {
       try {
@@ -181,95 +181,11 @@
             <p class="domains-lead domains-epigraph">The glory of the One who moves all things permeates the universe and glows in one part more and in another less.</p>
           </div>
 
-          <ul class="domains-cards">
-            <li class="domain-slide active" data-domain="1">
-              <a href="#starry-posts-stage" class="domain-card" data-domain-filter="graphics">
-                <div class="domain-card-head">
-                  <span>01</span>
-                  <span>Vulkan / GLSL</span>
-                </div>
-                <div class="domain-art" aria-hidden="true">
-                  <svg viewBox="0 0 240 240" width="196" height="196">
-                    <circle cx="120" cy="120" r="86" fill="#eef8fd"/>
-                    <polygon points="120,38 200,176 40,176" fill="none" stroke="#005be2" stroke-width="3.5"/>
-                    <polygon points="120,68 174,162 66,162" fill="#029eeb" opacity="0.22"/>
-                    <line x1="28" y1="115" x2="120" y2="115" stroke="#0029b9" stroke-width="3"/>
-                    <line x1="120" y1="115" x2="208" y2="76" stroke="#ff5c8a" stroke-width="3"/>
-                    <line x1="120" y1="115" x2="210" y2="148" stroke="#029eeb" stroke-width="3"/>
-                    <circle cx="120" cy="115" r="6" fill="#0029b9"/>
-                  </svg>
-                </div>
-                <div class="domain-card-foot">
-                  <h3>计算机图形学</h3>
-                  <p>实时阴影、着色器管线与 Piccolo 引擎实践。</p>
-                </div>
-              </a>
-            </li>
-
-            <li class="domain-slide" data-domain="2">
-              <a href="#starry-posts-stage" class="domain-card" data-domain-filter="graphics">
-                <div class="domain-card-head">
-                  <span>02</span>
-                  <span>3DGS / Diff-Render</span>
-                </div>
-                <div class="domain-art" aria-hidden="true">
-                  <svg viewBox="0 0 240 240" width="196" height="196">
-                    <circle cx="120" cy="120" r="86" fill="#f1f3ff"/>
-                    <ellipse cx="120" cy="120" rx="74" ry="33" transform="rotate(-24 120 120)" fill="#6d78f9" opacity="0.22" stroke="#3f4ce0" stroke-width="3"/>
-                    <ellipse cx="120" cy="120" rx="74" ry="33" transform="rotate(32 120 120)" fill="#2ef2ff" opacity="0.22" stroke="#029eeb" stroke-width="3"/>
-                    <circle cx="120" cy="120" r="20" fill="#3f4ce0"/>
-                  </svg>
-                </div>
-                <div class="domain-card-foot">
-                  <h3>可微与逆向渲染</h3>
-                  <p>梯度反传、材质光照解耦与三维高斯表示。</p>
-                </div>
-              </a>
-            </li>
-
-            <li class="domain-slide" data-domain="3">
-              <a href="#starry-posts-stage" class="domain-card" data-domain-filter="math">
-                <div class="domain-card-head">
-                  <span>03</span>
-                  <span>SO(3) / Eigen</span>
-                </div>
-                <div class="domain-art" aria-hidden="true">
-                  <svg viewBox="0 0 240 240" width="196" height="196">
-                    <circle cx="120" cy="120" r="86" fill="#edf9f5"/>
-                    <polygon points="120,44 190,85 190,161 120,200 50,161 50,85" fill="none" stroke="#0b8a6a" stroke-width="3"/>
-                    <line x1="120" y1="44" x2="120" y2="200" stroke="#029eeb" stroke-width="2" stroke-dasharray="5 4"/>
-                    <line x1="50" y1="85" x2="190" y2="161" stroke="#0b8a6a" stroke-width="2"/>
-                    <line x1="190" y1="85" x2="50" y2="161" stroke="#0b8a6a" stroke-width="2"/>
-                    <circle cx="120" cy="122" r="7" fill="#0b8a6a"/>
-                  </svg>
-                </div>
-                <div class="domain-card-foot">
-                  <h3>三维重建与数学</h3>
-                  <p>多视图几何、罗德里格斯公式与四元数旋转推导。</p>
-                </div>
-              </a>
-            </li>
-
-            <li class="domain-slide" data-domain="4">
-              <a href="#starry-posts-stage" class="domain-card" data-domain-filter="cpp">
-                <div class="domain-card-head">
-                  <span>04</span>
-                  <span>C++ / STL</span>
-                </div>
-                <div class="domain-art" aria-hidden="true">
-                  <svg viewBox="0 0 240 240" width="196" height="196">
-                    <circle cx="120" cy="120" r="86" fill="#eff3f7"/>
-                    <rect x="60" y="60" width="120" height="120" transform="rotate(15 120 120)" fill="none" stroke="#1d384a" stroke-width="3"/>
-                    <rect x="78" y="78" width="84" height="84" transform="rotate(-12 120 120)" fill="#029eeb" opacity="0.2" stroke="#005be2" stroke-width="3"/>
-                    <circle cx="120" cy="120" r="12" fill="#1d384a"/>
-                  </svg>
-                </div>
-                <div class="domain-card-foot">
-                  <h3>C++ 与日常笔记</h3>
-                  <p>C++ Primer 笔记、STL 容器整理与算法题记录。</p>
-                </div>
-              </a>
-            </li>
+          <ul class="domains-cards" id="domains-cards">
+            <li class="domain-slide active"><div class="domain-card has-media is-skeleton"><div class="domain-media"></div><div class="domain-info"><div class="sk-line sk-w30"></div><div class="sk-line sk-title"></div><div class="sk-line sk-desc1"></div><div class="sk-line sk-desc2"></div></div></div></li>
+            <li class="domain-slide"><div class="domain-card has-media is-skeleton"><div class="domain-media"></div><div class="domain-info"><div class="sk-line sk-w30"></div><div class="sk-line sk-title"></div><div class="sk-line sk-desc1"></div><div class="sk-line sk-desc2"></div></div></div></li>
+            <li class="domain-slide"><div class="domain-card is-editorial is-skeleton"><div class="domain-info"><div class="sk-line sk-w30"></div><div class="sk-line sk-title"></div><div class="sk-line sk-desc1"></div><div class="sk-line sk-desc2"></div></div></div></li>
+            <li class="domain-slide"><div class="domain-card is-editorial is-skeleton"><div class="domain-info"><div class="sk-line sk-w30"></div><div class="sk-line sk-title"></div><div class="sk-line sk-desc1"></div><div class="sk-line sk-desc2"></div></div></div></li>
           </ul>
         </div>
       </div>
@@ -279,7 +195,6 @@
     <section class="starry-section" id="posts">
       <div class="starry-backdrop" id="starry-backdrop" aria-hidden="true">
         <canvas class="stars-canvas" id="stars-canvas"></canvas>
-        <div class="starry-grain"></div>
       </div>
 
       <!-- 阶段一：纯粹夜空中的“全部文章”标题与诗句（无星环、无中心亮点），下滑自然隐去 -->
@@ -431,13 +346,13 @@
 
   <button type="button" class="to-top-btn" id="to-top-btn" aria-label="回到顶部"></button>
 
-  <script src="js/water-shader.js?v=20261231j"></script>
-  <script src="js/caustics-shader.js?v=20261231j"></script>
-  <script src="js/posts-data.js?v=20261231j"></script>
-  <script src="js/starry-posts.js?v=20261231j"></script>
+  <script src="js/water-shader.js?v=20261231n"></script>
+  <script src="js/caustics-shader.js?v=20261231n"></script>
+  <script src="js/posts-data.js?v=20261231n"></script>
+  <script src="js/starry-posts.js?v=20261231n"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
     onload="window.__renderPostMath && window.__renderPostMath()"></script>
-  <script src="js/main.js?v=20261231j"></script>
+  <script src="js/main.js?v=20261231n"></script>
 </body>
 </html>

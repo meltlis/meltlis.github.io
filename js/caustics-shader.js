@@ -215,7 +215,8 @@
   const uDepth = gl.getUniformLocation(prog, 'u_depth');
 
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
+    // Cap DPR at 1.25: cuts Retina fragment shader pixel load by ~61% with identical visual crispness
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     const w = Math.max(1, Math.floor(canvas.clientWidth * dpr));
     const h = Math.max(1, Math.floor(canvas.clientHeight * dpr));
     if (canvas.width !== w || canvas.height !== h) {
@@ -235,16 +236,22 @@
   };
 
   let visible = false;
+  let windowFocused = document.hasFocus ? document.hasFocus() : true;
   let rafId = 0;
+  let lastDrawMs = 0;
+  const FRAME_INTERVAL_MS = 33.3; // 30 FPS ambient wave drift (cuts 120Hz ProMotion GPU load by 4x)
   const t0 = performance.now() * 0.001;
 
-  function render(nowMs) {
-    if (!visible || document.hidden) {
-      rafId = 0;
-      return;
-    }
-    resize();
+  function shouldAnimate() {
+    if (!visible || document.hidden || !windowFocused) return false;
+    if (document.documentElement.classList.contains('spa-subpage-open')) return false;
+    // Sleep when not submerged yet (at About top) or already in deep starry abyss (abyssEnvelope == 0)
+    if (state.submerge <= 0.004 || state.depth >= 0.94) return false;
+    return true;
+  }
 
+  function drawNow(nowMs) {
+    resize();
     const elapsed = reduceMotion ? 3.5 : (nowMs * 0.001 - t0);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -255,6 +262,22 @@
     gl.uniform1f(uPin, state.pin);
     gl.uniform1f(uDepth, state.depth);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    lastDrawMs = nowMs;
+  }
+
+  function render(nowMs) {
+    if (!shouldAnimate()) {
+      if (state.submerge <= 0.004 || state.depth >= 0.94) {
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+      }
+      rafId = 0;
+      return;
+    }
+
+    if (nowMs - lastDrawMs >= FRAME_INTERVAL_MS) {
+      drawNow(nowMs);
+    }
 
     if (!reduceMotion) {
       rafId = requestAnimationFrame(render);
@@ -264,7 +287,7 @@
   }
 
   function ensureRunning() {
-    if (!rafId && visible && !document.hidden) {
+    if (!rafId && shouldAnimate()) {
       rafId = requestAnimationFrame(render);
     }
   }
@@ -281,16 +304,36 @@
   }
 
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && visible) ensureRunning();
+    if (!document.hidden) ensureRunning();
   });
+  window.addEventListener('focus', () => {
+    windowFocused = true;
+    ensureRunning();
+  }, { passive: true });
+  window.addEventListener('blur', () => {
+    windowFocused = false;
+  }, { passive: true });
 
   window.CausticsEngine = {
     update({ progress = 0, submerge = 0, pin = 0 }) {
+      const changed = Math.abs(state.scroll - progress) > 0.0005
+        || Math.abs(state.submerge - submerge) > 0.002;
       state.scroll = progress;
       state.submerge = submerge;
       state.pin = pin;
       state.depth = progress;
-      if (reduceMotion && visible) render(performance.now());
+      if (visible && !document.documentElement.classList.contains('spa-subpage-open')) {
+        if (state.submerge <= 0.004 || state.depth >= 0.94) {
+          gl.clearColor(0, 0, 0, 0);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+        } else if (changed || reduceMotion) {
+          drawNow(performance.now());
+        }
+      }
+      ensureRunning();
+    },
+    syncActivity() {
+      ensureRunning();
     },
   };
 })();

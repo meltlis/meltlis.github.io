@@ -1,12 +1,16 @@
 /* ==========================================================================
-   MELTLIS Starry Night Archive ("全部文章" Fade-Out -> 2D Flat Cards)
-   - Reads unified real post catalog from window.MELTLIS_POSTS (js/posts-data.js)
-   - Clicking any card opens post.html?slug=<slug> in the starry-wave layout
+   MELTLIS Highlights Horizontal Showcase & Starry Night Archive
+   - Populates horizontal Highlights cards: Featured Highlight(s) first +
+     3 latest non-duplicate works (with smart off-screen video pause)
+   - Populates 2D flat post grid in "全部文章"
+   - Power-optimized 24 FPS starfield that sleeps when off-screen, blurred, or
+     covered by an article/resume subpage
    ========================================================================== */
 (() => {
   'use strict';
 
   const POSTS = window.MELTLIS_POSTS || [];
+  const domainsCardsEl = document.getElementById('domains-cards');
   const section = document.getElementById('posts');
   const backdrop = document.getElementById('starry-backdrop');
   const starsCanvas = document.getElementById('stars-canvas');
@@ -18,12 +22,133 @@
   if (!section || !gridContainer) return;
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let windowFocused = document.hasFocus ? document.hasFocus() : true;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const smoothstep = (e0, e1, x) => {
     const t = clamp((x - e0) / Math.max(0.0001, e1 - e0), 0, 1);
     return t * t * (3 - 2 * t);
   };
 
+  function extractFirstImageAndExcerpt(htmlStr) {
+    if (!htmlStr) return { img: '', excerpt: '' };
+    const tmp = document.createElement('div');
+    tmp.innerHTML = htmlStr;
+    const imgEl = tmp.querySelector('img[src]');
+    const img = imgEl ? (imgEl.getAttribute('src') || '') : '';
+    const paras = Array.from(tmp.querySelectorAll('p'))
+      .map((p) => (p.textContent || '').trim())
+      .filter((t) => t.length > 12);
+    const excerpt = paras.length > 1 ? paras[1] : (paras[0] || '');
+    return { img, excerpt };
+  }
+
+  /* ---------- 1. Horizontal Highlights Showcase (Highlight(s) + 3 Non-Duplicate Latest Works) ---------- */
+  const highlightVideos = [];
+  const visibleVideoSet = new Set();
+
+  function syncHighlightVideos() {
+    const blocked = document.hidden
+      || !windowFocused
+      || reduceMotion
+      || document.documentElement.classList.contains('spa-subpage-open');
+
+    highlightVideos.forEach((vid) => {
+      const shouldPlay = !blocked && visibleVideoSet.has(vid);
+      if (shouldPlay) {
+        if (vid.paused) {
+          const p = vid.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        }
+      } else if (!vid.paused) {
+        vid.pause();
+      }
+    });
+  }
+
+  function renderHighlightsShowcase() {
+    if (!domainsCardsEl || !POSTS.length) return;
+
+    const featured = POSTS.filter((p) => Boolean(p.highlight));
+    const featuredSlugs = new Set(featured.map((p) => p.slug));
+    // Trailing 3 latest works strictly exclude any post already shown in Featured Highlights!
+    const latestThree = POSTS.filter((p) => !featuredSlugs.has(p.slug)).slice(0, 3);
+    const showcase = [...featured, ...latestThree];
+
+    domainsCardsEl.innerHTML = showcase.map((post, idx) => {
+      const num = String(idx + 1).padStart(2, '0');
+      const isFeatured = Boolean(post.highlight);
+      const parsed = extractFirstImageAndExcerpt(post.html);
+      const videoSrc = post.video || '';
+      const imgSrc = !videoSrc ? (post.cover || parsed.img || '') : '';
+      const hasMedia = Boolean(videoSrc || imgSrc);
+
+      let mediaHtml = '';
+      if (videoSrc) {
+        const posterAttr = post.poster ? ` poster="${post.poster}"` : '';
+        mediaHtml = `
+          <div class="domain-media">
+            <video muted loop playsinline preload="metadata"${posterAttr} src="${videoSrc}" data-highlight-video></video>
+          </div>`;
+      } else if (imgSrc) {
+        mediaHtml = `
+          <div class="domain-media">
+            <img src="${imgSrc}" alt="${post.title}" loading="lazy">
+          </div>`;
+      }
+
+      const badgeHtml = isFeatured
+        ? `<span class="domain-badge-featured">${num} · Highlight</span>`
+        : `<span>${num} · Latest</span>`;
+
+      const excerptHtml = (!hasMedia && parsed.excerpt && parsed.excerpt !== post.summary)
+        ? `<div class="domain-excerpt">${parsed.excerpt}</div>`
+        : '';
+
+      return `
+        <li class="domain-slide${idx === 0 ? ' active' : ''}" data-domain="${idx + 1}">
+          <a href="${post.url}" class="domain-card ${hasMedia ? 'has-media' : 'is-editorial'}">
+            ${mediaHtml}
+            <div class="domain-info">
+              <div class="domain-card-head">
+                ${badgeHtml}
+                <span>${post.date}</span>
+              </div>
+              <div class="domain-card-body">
+                <span class="domain-cat">${post.cat}</span>
+                <h3>${post.title}</h3>
+                <p>${post.summary}</p>
+                ${excerptHtml}
+              </div>
+              <div class="domain-card-more">Read article <span>→</span></div>
+            </div>
+          </a>
+        </li>`;
+    }).join('');
+
+    highlightVideos.length = 0;
+    visibleVideoSet.clear();
+    Array.from(domainsCardsEl.querySelectorAll('video[data-highlight-video]')).forEach((vid) => {
+      highlightVideos.push(vid);
+    });
+
+    if (highlightVideos.length && 'IntersectionObserver' in window) {
+      const vidObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.2) {
+            visibleVideoSet.add(entry.target);
+          } else {
+            visibleVideoSet.delete(entry.target);
+          }
+        });
+        syncHighlightVideos();
+      }, { threshold: [0, 0.2, 0.5] });
+      highlightVideos.forEach((vid) => vidObserver.observe(vid));
+    }
+  }
+
+  renderHighlightsShowcase();
+
+  /* ---------- 2. "全部文章" Filter & 2D Flat Card Grid ---------- */
   function setFilter(activeFilter = 'all') {
     filterBtns.forEach((b) => {
       b.classList.toggle('active', (b.getAttribute('data-filter') || 'all') === activeFilter);
@@ -54,28 +179,9 @@
     });
   });
 
-  document.querySelectorAll('[data-domain-filter]').forEach((cardLink) => {
-    cardLink.addEventListener('click', (e) => {
-      const targetStage = document.getElementById('starry-posts-stage');
-      if (!targetStage) return;
-      e.preventDefault();
-      const f = cardLink.getAttribute('data-domain-filter') || 'all';
-      setFilter(f);
-      if (typeof window.__meltlisNavSectionTide === 'function') {
-        window.__meltlisNavSectionTide('domains', 'posts');
-      } else if (typeof window.__meltlisSmoothScrollTo === 'function') {
-        const top = targetStage.getBoundingClientRect().top + window.scrollY - 88;
-        window.__meltlisSmoothScrollTo(top);
-      } else {
-        const top = targetStage.getBoundingClientRect().top + window.scrollY - 88;
-        window.scrollTo({ top, behavior: 'smooth' });
-      }
-    });
-  });
-
   setFilter('all');
 
-  /* ---------- Twinkling Starfield (Emerges at end of Domains & continues across Posts) ---------- */
+  /* ---------- 3. Power-Optimized 24 FPS Twinkling Starfield ---------- */
   const domainsWrap = document.getElementById('domains');
   const domStarsCanvas = document.getElementById('domains-stars');
   const dCtx = domStarsCanvas ? domStarsCanvas.getContext('2d') : null;
@@ -124,11 +230,11 @@
     return out;
   }
 
-  const stars = buildStarCatalog(20260401, 145, true);
-  const domStars = buildStarCatalog(20260408, 145, false);
+  const stars = buildStarCatalog(20260401, 132, true);
+  const domStars = buildStarCatalog(20260408, 128, false);
 
   function resizeStars() {
-    sdpr = Math.min(window.devicePixelRatio || 1, 2);
+    sdpr = Math.min(window.devicePixelRatio || 1, 1.5);
     if (starsCanvas && sCtx) {
       sw = Math.max(1, starsCanvas.clientWidth || window.innerWidth);
       sh = Math.max(1, starsCanvas.clientHeight || window.innerHeight);
@@ -159,16 +265,18 @@
   let postsStarsVisible = false;
   let domStarsVisible = false;
   let starsRaf = 0;
+  let lastStarPaintMs = 0;
+  const STAR_FRAME_INTERVAL_MS = 41.6; // 24 FPS gentle twinkle saves ~80% canvas bandwidth vs 120Hz
 
-  function drawStars(nowMs) {
+  function isHomeStarfieldAllowed() {
+    if (document.hidden || !windowFocused) return false;
+    if (document.documentElement.classList.contains('spa-subpage-open')) return false;
+    return (domStarsVisible && domStarMix > 0.004) || postsStarsVisible;
+  }
+
+  function paintStarsImmediate() {
     const needDom = dCtx && domStarsVisible && domStarMix > 0.004;
     const needPosts = sCtx && postsStarsVisible;
-    if ((!needDom && !needPosts) || document.hidden) {
-      if (dCtx && domStarMix <= 0.004) dCtx.clearRect(0, 0, dw, dh);
-      starsRaf = 0;
-      return;
-    }
-
     const t = reduceMotion ? 1.0 : ((Date.now() % 3600000) * 0.001);
 
     if (dCtx) {
@@ -196,7 +304,7 @@
       }
     }
 
-    if (needPosts) {
+    if (needPosts && sCtx) {
       sCtx.clearRect(0, 0, sw, sh);
       for (let i = 0; i < stars.length; i++) {
         const st = stars[i];
@@ -213,18 +321,28 @@
       }
       sCtx.globalAlpha = 1;
     }
+    lastStarPaintMs = performance.now();
+  }
 
+  function starLoop(nowMs) {
+    if (!isHomeStarfieldAllowed()) {
+      if (dCtx && domStarMix <= 0.004) dCtx.clearRect(0, 0, dw, dh);
+      starsRaf = 0;
+      return;
+    }
+    if (nowMs - lastStarPaintMs >= STAR_FRAME_INTERVAL_MS) {
+      paintStarsImmediate();
+    }
     if (!reduceMotion) {
-      starsRaf = requestAnimationFrame(drawStars);
+      starsRaf = requestAnimationFrame(starLoop);
     } else {
       starsRaf = 0;
     }
   }
 
   function startStars() {
-    const active = (domStarsVisible && domStarMix > 0.004) || postsStarsVisible;
-    if (!starsRaf && active && !document.hidden) {
-      starsRaf = requestAnimationFrame(drawStars);
+    if (!starsRaf && isHomeStarfieldAllowed() && !reduceMotion) {
+      starsRaf = requestAnimationFrame(starLoop);
     }
   }
 
@@ -252,15 +370,16 @@
 
     if ((domStarsVisible && domStarMix > 0.004) || postsStarsVisible) {
       resizeStars();
+      if (!document.documentElement.classList.contains('spa-subpage-open')) {
+        paintStarsImmediate();
+      }
       startStars();
     }
 
     if (backdrop) {
       const submerged = clamp((-secRect.top) / 260, 0, 1);
       const canvasFeather = Math.round(28 * (1 - submerged));
-      const grainFeather = Math.round(260 * (1 - submerged));
       backdrop.style.setProperty('--star-canvas-feather', `${canvasFeather}px`);
-      backdrop.style.setProperty('--star-grain-feather', `${grainFeather}px`);
     }
 
     if (introRunway && heroBlock) {
@@ -281,19 +400,37 @@
     resizeStars();
     updateStarryOnScroll();
     if (postsStarsVisible || (domStarsVisible && domStarMix > 0.004)) {
-      drawStars();
+      paintStarsImmediate();
     }
   }, { passive: true });
   window.addEventListener('scroll', updateStarryOnScroll, { passive: true });
   document.addEventListener('visibilitychange', () => {
+    syncHighlightVideos();
     if (!document.hidden) updateStarryOnScroll();
   });
+  window.addEventListener('focus', () => {
+    windowFocused = true;
+    syncHighlightVideos();
+    startStars();
+  }, { passive: true });
+  window.addEventListener('blur', () => {
+    windowFocused = false;
+    syncHighlightVideos();
+  }, { passive: true });
 
   window.__meltlisPaintHomeStarsNow = () => {
     resizeStars();
     updateStarryOnScroll();
-    if (!starsRaf && (postsStarsVisible || (domStarsVisible && domStarMix > 0.004))) {
-      drawStars();
+    if (postsStarsVisible || (domStarsVisible && domStarMix > 0.004)) {
+      paintStarsImmediate();
+    }
+    syncHighlightVideos();
+  };
+
+  window.__meltlisSyncHomeMediaPower = () => {
+    syncHighlightVideos();
+    if (!document.documentElement.classList.contains('spa-subpage-open')) {
+      startStars();
     }
   };
 

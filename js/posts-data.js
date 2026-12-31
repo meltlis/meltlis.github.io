@@ -1,6 +1,42 @@
 window.MELTLIS_POSTS = [
   {
+    "slug": "apb-gs-gi",
+    "date": "2025.11 — 至今",
+    "group": "graphics",
+    "cat": "图形学 · Vulkan 实时渲染",
+    "title": "可重光照 3DGS 实时全局光照渲染器",
+    "summary": "基于 C++ / Vulkan 1.3 / GLSL 构建支持完整路径追踪与实时多跳 GI 的独立渲染器；设计共享 BLAS 与反照率解耦的拉格朗日逐高斯辐照度缓存，RTX 4090 1080p 下 201 万高斯场景达 105–109 FPS。",
+    "url": "post.html?slug=apb-gs-gi",
+    "highlight": true,
+    "video": "video/apb-gs-card.mp4",
+    "poster": "image/apb-gs/poster.jpg",
+    "toc": [
+      {
+        "id": "apb-sec-1",
+        "text": "实机交互演示",
+        "level": 2
+      },
+      {
+        "id": "apb-sec-2",
+        "text": "混合计算与路径追踪管线",
+        "level": 2
+      },
+      {
+        "id": "apb-sec-3",
+        "text": "加速结构与拉格朗日缓存",
+        "level": 2
+      },
+      {
+        "id": "apb-sec-4",
+        "text": "时空重建与实时性能",
+        "level": 2
+      }
+    ],
+    "html": "<p><strong>核心开发 · Vulkan 实时端（2025.11 — 至今）</strong>。基于 C++、Vulkan 1.3 与 GLSL 构建支持完整路径追踪与实时全局光照（GI）的可重光照 3D Gaussian Splatting 独立渲染器。</p>\n<h2 id=\"apb-sec-1\">实机交互演示</h2>\n<figure class=\"diagram-box video-box\"><video controls playsinline preload=\"none\" poster=\"image/apb-gs/poster.jpg\" src=\"video/apb-gs-gi.mp4\"></video><figcaption>可重光照 3DGS 实时全局光照渲染器实机录制（1080p 1× 实时捕获：近场面积光拖拽、资产在线替换与刚体交互、材质实时修改及大规模场景多光源夜景 GI）</figcaption></figure>\n<h2 id=\"apb-sec-2\">混合计算与路径追踪管线</h2>\n<ul class=\"prose-list\">\n<li>基于 <strong>C++ / Vulkan 1.3 / GLSL</strong> 构建支持完整路径追踪与实时 GI 的独立渲染器；</li>\n<li>以分块 <strong>Compute Shader</strong> 实现软主光线光栅化与运动矢量（Motion Vector）导出；</li>\n<li>结合 <strong>Inline Hardware Ray Query</strong> 追踪 3DGS 硬件加速结构，实时计算动态软阴影与多跳间接光；</li>\n<li>采用分层 <strong>RIS-NEE</strong> 与漫反射–GGX 重要性采样查询辐照度缓存。</li>\n</ul>\n<h2 id=\"apb-sec-3\">加速结构与拉格朗日缓存</h2>\n<ul class=\"prose-list\">\n<li><strong>共享 BLAS 与轻量 TLAS 更新</strong>：C++ 端管理 Vulkan 光追加速结构，多高斯共享单一 BLAS，刚体平移与旋转仅更新 TLAS，免去几何重建开销；</li>\n<li><strong>反照率解耦的拉格朗日逐高斯辐照度缓存</strong>：缓存随刚体实例协同运动，运动物体完整保留光照历史，且支持实时修改反照率（Albedo）与粗糙度（Roughness）免重建 BVH。</li>\n</ul>\n<figure class=\"diagram-box\"><img src=\"image/apb-gs/jade-dragon.jpg\" alt=\"实时修改反照率与粗糙度并保持多跳间接光照（205 万高斯，98 FPS）\" loading=\"lazy\"><figcaption>实时修改反照率与粗糙度并保持多跳间接光照与刚体交互（205 万高斯，98 FPS）</figcaption></figure>\n<h2 id=\"apb-sec-4\">时空重建与实时性能</h2>\n<ul class=\"prose-list\">\n<li><strong>多跳 GI 时空滤波</strong>：GLSL 实现多跳 GI 跨帧累积，以 <strong>SVGF</strong> 与 <strong>TAA</strong> 抑制动态阴影噪点及刚体运动拖影；</li>\n<li><strong>交互场景性能</strong>：RTX 4090 1080p 下，201 万高斯场景（Pavilion）达 <strong>105–109 FPS</strong>（环境光与面光源，刚体运动交互下保持 <strong>86 FPS</strong>，显存占用 2.16 GiB）；</li>\n<li><strong>基准对比</strong>：Mip-NeRF 360 数据集平均 <strong>104.9 FPS</strong> / 3.13 GiB 显存，较 <strong>GS-IR</strong>（CVPR 2024，15.9 FPS）快 <strong>6.6×</strong>，同平台较 <strong>3DGS-GI</strong>（TVCG 2026）同类随机光追快 <strong>2.0–3.2×</strong>。</li>\n</ul>\n<figure class=\"diagram-box\"><img src=\"image/apb-gs/garden-night-gi.jpg\" alt=\"Mip-NeRF 360 Garden（441 万高斯）多光源夜景实时 GI 与间接光分屏对比（90 FPS）\" loading=\"lazy\"><figcaption>Mip-NeRF 360 Garden（441 万高斯）多光源夜景实时 GI 与 5× 间接光分屏对比（90 FPS）</figcaption></figure>"
+  },
+  {
     "slug": "piccolo",
+    "cover": "image/piccolo/cb8d6971235fc3d0f70a7394da52b1aa.png",
     "date": "2026-04-01",
     "group": "graphics",
     "cat": "图形学 · 引擎开发",

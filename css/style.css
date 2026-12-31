@@ -90,6 +90,13 @@ body {
 .waves .parallax > use:nth-child(3) { animation-duration: 13s;  animation-delay: -4s; }
 .waves .parallax > use:nth-child(4) { animation-duration: 20s;  animation-delay: -5s; }
 
+/* Pause off-screen, SPA-occluded, or unfocused SVG wave animations to keep Mac cool */
+.waves:not(.is-in-view) .parallax > use,
+html.spa-subpage-open main .waves .parallax > use,
+html.is-window-blurred .waves .parallax > use {
+  animation-play-state: paused !important;
+}
+
 @keyframes move-waves {
   0%   { transform: translate3d(-90px, 0, 0); }
   100% { transform: translate3d(85px, 0, 0); }
@@ -617,9 +624,9 @@ html.nav-tide-prep-posts .starry-posts-stage {
 }
 .domains-intro {
   flex-shrink: 0;
-  width: min(416px, 40vw);
+  width: min(348px, 31vw);
   margin-left: max(6vw, calc((100vw - var(--container-max)) / 2));
-  margin-right: 64px;
+  margin-right: 48px;
 }
 .domains-title {
   font-family: var(--font-serif);
@@ -648,7 +655,7 @@ html.nav-tide-prep-posts .starry-posts-stage {
 .domains-cards {
   display: flex;
   align-items: center;
-  gap: 44px;
+  gap: 36px;
   padding-right: 10vw;
 }
 .domain-slide {
@@ -656,41 +663,67 @@ html.nav-tide-prep-posts .starry-posts-stage {
 }
 .domain-card {
   position: relative;
+  height: clamp(338px, 41.5vh, 384px);
+  background: #ffffff;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 18px 42px rgba(9, 24, 58, 0.17);
+  opacity: 0.92;
+  transition: transform 0.32s var(--ease-out-expo), box-shadow 0.32s ease, opacity 0.32s ease;
+}
+.domain-slide.active .domain-card,
+.domain-card:hover {
+  opacity: 1;
+}
+.domain-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 24px 52px rgba(9, 24, 58, 0.25);
+}
+.domain-card.has-media {
+  width: clamp(610px, 52.5vw, 758px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(218px, 0.92fr);
+  gap: 24px;
+  align-items: stretch;
+  padding: 16px 24px 16px 16px;
+}
+.domain-card.is-editorial {
+  width: clamp(410px, 35vw, 482px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  width: clamp(290px, calc(390 / 900 * 100vh), 380px);
-  aspect-ratio: 380 / 480;
-  background: #ffffff;
-  border-radius: 6px;
-  padding: 28px 26px;
-  cursor: pointer;
-  box-shadow: 0 18px 42px rgba(9, 24, 58, 0.16);
-  transition: transform 0.35s var(--ease-out-expo), box-shadow 0.35s ease;
+  padding: 24px 28px;
 }
-.domain-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 24px 52px rgba(9, 24, 58, 0.24);
-}
-.domain-art {
+.domain-media {
+  position: relative;
   width: 100%;
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  filter: saturate(0.15) opacity(0.55);
-  transform: scale(0.97);
-  transition: filter 0.45s ease, transform 0.45s var(--ease-out-expo);
+  aspect-ratio: 1920 / 1176;
+  align-self: center;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #0b1624;
+  box-shadow: inset 0 0 0 1px rgba(15, 32, 54, 0.08);
 }
-.domain-slide.active .domain-art,
-.domain-card:hover .domain-art {
-  filter: saturate(1) opacity(1);
-  transform: scale(1.02);
+.domain-media video,
+.domain-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.domain-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  height: 100%;
+  padding: 6px 0 4px;
 }
 .domain-card-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   font-family: var(--font-serif);
   font-size: 14.5px;
   font-weight: 500;
@@ -699,16 +732,70 @@ html.nav-tide-prep-posts .starry-posts-stage {
   font-variant-numeric: tabular-nums;
   color: var(--p3-muted);
 }
-.domain-card-foot h3 {
-  font-size: 20px;
+.domain-badge-featured {
+  color: var(--p3-royal);
   font-weight: 600;
+}
+.domain-card-body {
+  margin: auto 0;
+  padding: 10px 0;
+}
+.domain-cat {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--p3-cyan);
+}
+.domain-card-body h3 {
+  margin-top: 7px;
+  font-size: 19.5px;
+  font-weight: 650;
+  line-height: 1.36;
   color: var(--p3-navy);
 }
-.domain-card-foot p {
-  margin-top: 6px;
+.domain-card-body p {
+  margin-top: 9px;
   font-size: 13.5px;
-  line-height: 1.65;
+  line-height: 1.66;
   color: var(--p3-muted);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+.domain-excerpt {
+  margin-top: 13px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-hair);
+  font-family: var(--font-editorial);
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: #3a5265;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.domain-card-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--p3-navy);
+  transition: color 0.2s ease;
+}
+.domain-card-more span {
+  transition: transform 0.22s var(--ease-out-expo);
+}
+.domain-card:hover .domain-card-more {
+  color: var(--p3-cyan);
+}
+.domain-card:hover .domain-card-more span {
+  transform: translateX(4px);
 }
 
 /* ---------- 7. Starry Night Archive ("全部文章" Fade-Out -> 2D Flat Cards -> Horizon White Waves) ---------- */
@@ -752,15 +839,7 @@ html.nav-tide-prep-posts .starry-posts-stage {
 }
 
 .starry-grain {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  opacity: 0.045;
-  mix-blend-mode: screen;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0px, #000000 var(--star-grain-feather));
-  mask-image: linear-gradient(180deg, transparent 0px, #000000 var(--star-grain-feather));
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+  display: none;
 }
 
 /* Stage 1: Minimal Dotted Celestial Ring + "全部文章" */
@@ -1315,6 +1394,15 @@ html.tide-stage-rise .subpage-body-reveal {
   max-height: 480px;
   width: auto;
 }
+.prose .video-box video {
+  display: block;
+  width: 100%;
+  max-height: 500px;
+  margin: 0 auto;
+  border-radius: 8px;
+  background: #0b1624;
+  box-shadow: 0 12px 30px rgba(13, 29, 41, 0.14);
+}
 .prose .diagram-box figcaption {
   margin-top: 10px;
   font-size: 13px;
@@ -1629,15 +1717,19 @@ html.tide-stage-rise .subpage-body-reveal {
     gap: 20px;
     padding-right: 0;
   }
-  .domain-card {
+  .domain-card,
+  .domain-card.has-media,
+  .domain-card.is-editorial {
     width: 100%;
-    aspect-ratio: auto;
-    min-height: 290px;
+    height: auto;
+    min-height: 0;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 16px 18px 18px;
   }
-  .domain-art {
-    filter: none;
-    opacity: 1;
-    margin: 16px 0;
+  .domain-card-body {
+    margin: 4px 0 8px;
+    padding: 0;
   }
 
   .starry-intro-runway {

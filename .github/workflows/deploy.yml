@@ -28,7 +28,7 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html post.html resume.html archive.html 404.html .nojekyll _site/
-          cp -R css js assets image uploads _site/
+          cp -R css js assets image video uploads _site/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
