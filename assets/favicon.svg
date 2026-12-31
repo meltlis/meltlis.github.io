@@ -1,66 +1,51 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <!-- Incoming beam: cool silver-cyan with crisp edge so it stays clearly visible on both light & dark browser tabs -->
+    <!-- Incoming light ray -->
     <linearGradient id="in-beam" x1="0%" y1="60%" x2="100%" y2="45%">
-      <stop offset="0%" stop-color="#4e7ea6"/>
-      <stop offset="100%" stop-color="#1e4970"/>
+      <stop offset="0%" stop-color="#5c8cb4"/>
+      <stop offset="100%" stop-color="#224f78"/>
     </linearGradient>
 
-    <!-- Internal refracted light fan inside the dark glass prism -->
+    <!-- Subtle translucent crystal refraction fan inside the hollow transparent prism -->
     <linearGradient id="inner-fan" x1="0%" y1="50%" x2="100%" y2="55%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98"/>
-      <stop offset="55%" stop-color="#d2eeff" stop-opacity="0.62"/>
-      <stop offset="100%" stop-color="#7cd4ff" stop-opacity="0.22"/>
+      <stop offset="0%" stop-color="#3a8ad0" stop-opacity="0.52"/>
+      <stop offset="52%" stop-color="#74c3f8" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#bce5ff" stop-opacity="0.16"/>
     </linearGradient>
 
-    <!-- Deep translucent prism glass body -->
-    <linearGradient id="prism-fill" x1="50%" y1="0%" x2="50%" y2="100%">
-      <stop offset="0%" stop-color="#152c4a"/>
-      <stop offset="100%" stop-color="#0a1628"/>
-    </linearGradient>
-
-    <!-- Crisp prism edge that reads cleanly on both light and dark tab bars -->
+    <!-- Crisp glass prism outline (reads cleanly on both light and dark tab bars) -->
     <linearGradient id="prism-edge" x1="15%" y1="0%" x2="85%" y2="100%">
-      <stop offset="0%" stop-color="#2c537a"/>
-      <stop offset="50%" stop-color="#1c3d5e"/>
-      <stop offset="100%" stop-color="#0f2842"/>
+      <stop offset="0%" stop-color="#2e5c87"/>
+      <stop offset="50%" stop-color="#1e4469"/>
+      <stop offset="100%" stop-color="#13304f"/>
     </linearGradient>
     <linearGradient id="prism-inner-sheen" x1="10%" y1="0%" x2="90%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
-      <stop offset="55%" stop-color="#b8e4ff" stop-opacity="0.88"/>
-      <stop offset="100%" stop-color="#6ac2f8" stop-opacity="0.85"/>
+      <stop offset="0%" stop-color="#eef8ff" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="#9ad6ff" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#54b6f5" stop-opacity="0.85"/>
     </linearGradient>
   </defs>
 
-  <!-- 100% Transparent Background (no black box!) -->
+  <!-- 100% Transparent Background AND Hollow Transparent Prism Interior -->
 
   <!-- Incoming light ray from left edge into left face of prism -->
   <polygon points="4,322 4,292 178,236 182,256" fill="url(#in-beam)"/>
-  <polygon points="4,313 4,301 180,242 181,250" fill="#e6f5ff" opacity="0.9"/>
+  <polygon points="4,313 4,301 180,242 181,250" fill="#e6f5ff" opacity="0.92"/>
 
   <!-- Outgoing 6-band rainbow dispersion spectrum fanning from right face to right edge -->
   <g>
-    <!-- Red -->
     <polygon points="315,214 508,224 508,250 322,228" fill="#ff3b30"/>
-    <!-- Orange -->
     <polygon points="322,228 508,250 508,276 329,242" fill="#ff9500"/>
-    <!-- Yellow (deepened slightly so it pops cleanly on white browser tabs) -->
     <polygon points="329,242 508,276 508,302 337,256" fill="#f5c400"/>
-    <!-- Green -->
     <polygon points="337,256 508,302 508,328 344,270" fill="#28c840"/>
-    <!-- Cyan-Blue -->
     <polygon points="344,270 508,328 508,354 352,284" fill="#029eeb"/>
-    <!-- Violet -->
     <polygon points="352,284 508,354 508,380 359,298" fill="#7c5cff"/>
   </g>
 
-  <!-- Equilateral Glass Prism centered at x=256 -->
-  <polygon points="256,76 432,386 80,386" fill="url(#prism-fill)"/>
-
-  <!-- Internal refracted light beam expanding inside the dark glass prism -->
+  <!-- Translucent refracted light fan inside the transparent glass prism -->
   <polygon points="172,240 318,214 359,298 178,256" fill="url(#inner-fan)"/>
 
-  <!-- Outer dark slate rim + luminous inner glass edge (crisp on both light and dark tabs!) -->
+  <!-- Hollow glass prism frame (no dark interior fill!) -->
   <polygon points="256,76 432,386 80,386"
     fill="none"
     stroke="url(#prism-edge)"
@@ -69,6 +54,6 @@
   <polygon points="256,76 432,386 80,386"
     fill="none"
     stroke="url(#prism-inner-sheen)"
-    stroke-width="11"
+    stroke-width="10"
     stroke-linejoin="round"/>
 </svg>
