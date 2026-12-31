@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resume | Meltlis</title>
+  <meta name="description" content="Meltlis · Resume">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+  <meta property="og:image" content="https://meltlis.github.io/assets/icon-192.png">
+  <link rel="stylesheet" href="css/style.css?v=20261231j">
+  <script>
+    (function () {
+      try {
+        var raw = sessionStorage.getItem('meltlis_tide_state');
+        if (raw) {
+          sessionStorage.removeItem('meltlis_tide_state');
+          var st = JSON.parse(raw);
+          window.__MELTLIS_TIDE_IN = st;
+          var root = document.documentElement;
+          var vh = window.innerHeight || 900;
+          var estHeroH = 316;
+          var startWaveY = (typeof st.startWaveBaseY === 'number') ? st.startWaveBaseY : (vh + 96);
+          var estRiseY = Math.max(120, Math.round(startWaveY - estHeroH));
+          root.style.setProperty('--tide-rise-y', estRiseY + 'px');
+          root.style.setProperty('--tide-sky-scale', ((estHeroH + estRiseY) / estHeroH).toFixed(4));
+          if (st.fromGrad) root.style.setProperty('--tide-from-grad', st.fromGrad);
+          if (st.fromBg) {
+            root.style.setProperty('--tide-from-bg', st.fromBg);
+            root.style.backgroundColor = st.fromBg;
+          }
+          if (typeof st.starAlpha === 'number') {
+            root.style.setProperty('--tide-star-start-alpha', String(st.starAlpha));
+          }
+          root.classList.add('tide-entering', 'tide-stage-rise');
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="is-subpage">
+  <header class="site-header on-water" id="site-header">
+    <a href="index.html?intro=1" class="brand-mini" data-ebb-nav="intro">
+      <span class="brand-word">Meltlis</span>
+    </a>
+    <div class="nav-cluster" id="nav-cluster">
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html#top" data-ebb-nav="about">About</a>
+        <a href="index.html#domains" data-ebb-nav="domains">Highlights</a>
+        <a href="index.html#starry-posts-stage" data-ebb-nav="posts">Posts</a>
+        <a href="resume.html" class="active">Resume</a>
+      </nav>
+    </div>
+    <button type="button" class="menu-btn" id="menu-btn" aria-label="打开菜单">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <section class="sub-hero" id="sub-hero">
+    <div class="sub-hero-sky" aria-hidden="true">
+      <div class="sub-hero-grad" id="sub-hero-grad"></div>
+      <div class="sub-hero-from" id="sub-hero-from"></div>
+      <canvas class="sub-hero-stars" id="sub-hero-stars"></canvas>
+    </div>
+    <div class="wrapper sub-hero-inner">
+      <h1 class="sub-hero-en-title">Resume</h1>
+      <p class="sub-hero-sub">Curriculum Vitae · Meltlis</p>
+    </div>
+  </section>
+
+  <!-- 白色潮水主体：携带顶部 4 层白浪直接涨到头图波浪位置 -->
+  <div class="subpage-sheet" id="subpage-sheet">
+    <div class="wave-divider subpage-top-waves" aria-hidden="true">
+      <svg class="waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+        viewBox="0 24 150 28" preserveAspectRatio="none">
+        <defs>
+          <path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" />
+        </defs>
+        <g class="parallax">
+          <use xlink:href="#gentle-wave" x="48" y="0" fill="rgba(255,255,255,0.28)" />
+          <use xlink:href="#gentle-wave" x="48" y="3" fill="rgba(255,255,255,0.52)" />
+          <use xlink:href="#gentle-wave" x="48" y="5" fill="rgba(255,255,255,0.78)" />
+          <use xlink:href="#gentle-wave" x="48" y="7" fill="#ffffff" />
+        </g>
+      </svg>
+    </div>
+
+    <main class="subpage-main">
+      <div class="wrapper subpage-body-reveal">
+        <div class="subpage-back-bar">
+          <a href="index.html#top" class="subpage-back-btn" data-tide-back="auto">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.833 10H4.167m0 0L9.167 5m-5 5 5 5"/>
+            </svg>
+            <span>返回</span>
+          </a>
+        </div>
+        <div class="resume-empty-sheet" aria-label="简历待更新"></div>
+      </div>
+    </main>
+
+    <footer class="clean-light-footer subpage-body-reveal">
+      <div class="wrapper clean-footer-inner">
+        <span>© 2024–2026 Meltlis</span>
+        <a href="index.html#top" data-tide-back="auto">← 返回首页</a>
+      </div>
+    </footer>
+  </div>
+
+  <button type="button" class="to-top-btn" id="to-top-btn" aria-label="回到顶部"></button>
+
+  <script src="js/main.js?v=20261231j"></script>
+</body>
+</html>

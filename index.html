@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="is-loading">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meltlis · Metlis的小窝</title>
+  <meta name="description" content="Meltlis 的个人博客：计算机图形学、可微渲染、三维重建与 C++ 笔记。">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+  <meta property="og:image" content="https://meltlis.github.io/assets/icon-192.png">
+  <link rel="stylesheet" href="css/style.css?v=20261231j">
+  <script>
+    (function () {
+      try {
+        var ebbRaw = sessionStorage.getItem('meltlis_ebb_in');
+        if (ebbRaw) {
+          sessionStorage.removeItem('meltlis_ebb_in');
+          var ebb = JSON.parse(ebbRaw);
+          window.__MELTLIS_EBB_IN = ebb;
+          var root = document.documentElement;
+          if (ebb && ebb.arrivalBg) root.style.backgroundColor = ebb.arrivalBg;
+          if (ebb && ebb.arrivalGrad) root.style.setProperty('--ebb-arrival-grad', ebb.arrivalGrad);
+          root.classList.add('ebb-prepaint');
+          root.classList.remove('is-loading');
+          if (ebb && ebb.target === 'about') {
+            root.classList.add('ebb-to-about');
+            return;
+          }
+          root.classList.add('skip-intro', 'ebb-entering', 'ebb-to-' + ((ebb && ebb.target) || 'posts'));
+          return;
+        }
+      } catch (_) {}
+      var force = /[?&]intro=1\b/.test(location.search);
+      var navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      var isReload = navEntry && navEntry.type === 'reload';
+      if (!force && !isReload && sessionStorage.getItem('meltlis_intro_v2') === '1') {
+        document.documentElement.classList.add('skip-intro');
+        document.documentElement.classList.remove('is-loading');
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+</head>
+
+<body>
+  <!-- 顶部导航：与正文同轴对齐，无底框无分割线；点击左上角 Meltlis 重播开屏回到主页 -->
+  <header class="site-header" id="site-header">
+    <a href="index.html?intro=1" class="brand-mini" data-replay-intro>
+      <span class="brand-word">Meltlis</span>
+    </a>
+
+    <div class="nav-cluster" id="nav-cluster">
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#top" data-scroll data-nav-sec="about" class="active">About</a>
+        <a href="#domains" data-scroll data-nav-sec="domains">Highlights</a>
+        <a href="#starry-posts-stage" data-scroll data-nav-sec="posts">Posts</a>
+        <a href="resume.html" data-nav-sec="resume">Resume</a>
+      </nav>
+    </div>
+
+    <button type="button" class="menu-btn" id="menu-btn" aria-label="打开菜单">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <main>
+    <!-- ============ 1. 首屏：上方星空 + 下方白色海洋 -> 星空溶解入水染蓝海洋 -> 成为首页顶部 ============ -->
+    <section class="hero" id="top">
+      <div class="hero-upper">
+        <div class="wrapper hero-grid" id="hero-info">
+          <!-- 左侧：头像 + Meltlis + 真实 Bio + 5 个图标链接（源自 myblog/hugo/data/authors/me.yaml） -->
+          <div class="hero-profile">
+            <div class="hero-identity hero-stagger" style="--s:0">
+              <img src="assets/me.jpg" alt="Meltlis" width="76" height="76" class="hero-avatar">
+              <h1 class="hero-name">Meltlis</h1>
+            </div>
+
+            <p class="hero-bio hero-stagger" style="--s:1">
+              I'm Meltlis. I'm currently pursuing a master's degree. My research interests primarily focus on computer graphics, differentiable rendering, inverse rendering, and video games.
+            </p>
+
+            <nav class="hero-social-row hero-stagger" style="--s:2" aria-label="Social &amp; Resume">
+              <a href="mailto:2143430667@qq.com" class="hero-social-item" title="Email">
+                <span class="hero-social-circle">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M1.5 8.67v8.58a3 3 0 0 0 3 3h15a3 3 0 0 0 3-3V8.67l-8.928 5.493a3 3 0 0 1-3.144 0L1.5 8.67Z"/><path d="M22.5 6.908V6.75a3 3 0 0 0-3-3h-15a3 3 0 0 0-3 3v.158l9.714 5.978a1.5 1.5 0 0 0 1.572 0L22.5 6.908Z"/></svg>
+                </span>
+                <span class="hero-social-label">Email</span>
+              </a>
+
+              <a href="https://github.com/meltlis" target="_blank" rel="noopener" class="hero-social-item" title="GitHub">
+                <span class="hero-social-circle">
+                  <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 .2a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38l-.01-1.49c-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.42 7.42 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 8 .2z"/></svg>
+                </span>
+                <span class="hero-social-label">GitHub</span>
+              </a>
+
+              <a href="https://space.bilibili.com/34963453?spm_id_from=333.1007.0.0" target="_blank" rel="noopener" class="hero-social-item" title="Bilibili">
+                <span class="hero-social-circle">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c.017-.391.15-.711.4-.96.249-.249.56-.373.933-.373z"/></svg>
+                </span>
+                <span class="hero-social-label">Bilibili</span>
+              </a>
+
+              <a href="https://steamcommunity.com/id/meltlisdesein" target="_blank" rel="noopener" class="hero-social-item" title="Steam">
+                <span class="hero-social-circle">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg>
+                </span>
+                <span class="hero-social-label">Steam</span>
+              </a>
+
+              <a href="resume.html" class="hero-social-item" title="Resume">
+                <span class="hero-social-circle">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.625 1.5c-1.036 0-1.875.84-1.875 1.875v17.25c0 1.035.84 1.875 1.875 1.875h12.75c1.035 0 1.875-.84 1.875-1.875V12.75A3.75 3.75 0 0 0 16.5 9h-1.875a1.875 1.875 0 0 1-1.875-1.875V5.25A3.75 3.75 0 0 0 9 1.5H5.625ZM7.5 15a.75.75 0 0 1 .75-.75h7.5a.75.75 0 0 1 0 1.5h-7.5A.75.75 0 0 1 7.5 15Zm.75 2.25a.75.75 0 0 0 0 1.5H12a.75.75 0 0 0 0-1.5H8.25Z" clip-rule="evenodd"/><path d="M12.971 1.816A5.23 5.23 0 0 1 14.25 5.25v1.875c0 .207.168.375.375.375H16.5a5.23 5.23 0 0 1 3.434 1.279 9.768 9.768 0 0 0-6.963-6.963Z"/></svg>
+                </span>
+                <span class="hero-social-label">Resume</span>
+              </a>
+            </nav>
+          </div>
+
+          <!-- 右侧：Experience 教育经历（源自 myblog/hugo/data/authors/me.yaml） -->
+          <div class="hero-experience hero-stagger" style="--s:2">
+            <h2 class="hero-exp-heading">Experience</h2>
+            <ul class="hero-exp-list">
+              <li class="hero-exp-item">
+                <span class="hero-exp-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.438 60.438 0 0 0-.491 6.347A48.62 48.62 0 0 1 12 20.904a48.62 48.62 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.636 50.636 0 0 0-2.658-.813A59.906 59.906 0 0 1 12 3.493a59.903 59.903 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342M6.75 15a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm0 0v-3.675A55.378 55.378 0 0 1 12 8.443m-7.007 11.55A5.981 5.981 0 0 0 6.75 15.75v-1.5"/></svg>
+                </span>
+                <div class="hero-exp-body">
+                  <p class="hero-exp-degree">Graduate Student</p>
+                  <p class="hero-exp-inst">National Elite Institute of Engineering, Chongqing University</p>
+                </div>
+              </li>
+              <li class="hero-exp-item">
+                <span class="hero-exp-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.438 60.438 0 0 0-.491 6.347A48.62 48.62 0 0 1 12 20.904a48.62 48.62 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.636 50.636 0 0 0-2.658-.813A59.906 59.906 0 0 1 12 3.493a59.903 59.903 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342M6.75 15a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm0 0v-3.675A55.378 55.378 0 0 1 12 8.443m-7.007 11.55A5.981 5.981 0 0 0 6.75 15.75v-1.5"/></svg>
+                </span>
+                <div class="hero-exp-body">
+                  <p class="hero-exp-degree">Undergraduate Student</p>
+                  <p class="hero-exp-inst">School of Automation, Chongqing University</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <canvas id="sky-melt-canvas" class="sky-melt-canvas" aria-hidden="true"></canvas>
+
+      <div class="water-stage" id="water-stage">
+        <svg class="waves hero-waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+          viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto" aria-hidden="true">
+          <defs>
+            <path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" />
+          </defs>
+          <g class="parallax">
+            <use xlink:href="#gentle-wave" x="48" y="0" style="fill: rgba(var(--hw-rgb, 2, 158, 235), 0.27)" />
+            <use xlink:href="#gentle-wave" x="48" y="3" style="fill: rgba(var(--hw-rgb, 2, 158, 235), 0.50)" />
+            <use xlink:href="#gentle-wave" x="48" y="5" style="fill: rgba(var(--hw-rgb, 2, 158, 235), 0.76)" />
+            <use xlink:href="#gentle-wave" x="48" y="7" style="fill: rgb(var(--hw-rgb, 2, 158, 235))" />
+          </g>
+        </svg>
+
+        <canvas id="water-canvas" aria-hidden="true"></canvas>
+
+        <button type="button" class="loading-skip" id="skip-intro-btn" data-skip-intro>Skip</button>
+      </div>
+    </section>
+
+    <!-- ============ 2. 关注方向：浅海至深海连续渐变 + 水下焦散（整卡可点击筛选对应文章） ============ -->
+    <section class="domains-wrap" id="domains">
+      <div class="domains-sticky" id="domains-sticky">
+        <canvas class="domains-caustics" id="caustics-canvas" aria-hidden="true"></canvas>
+        <canvas class="domains-stars" id="domains-stars" aria-hidden="true"></canvas>
+        <div class="domains-track" id="domains-track">
+          <div class="domains-intro">
+            <h2 class="domains-title">Highlights</h2>
+            <p class="domains-lead domains-epigraph">The glory of the One who moves all things permeates the universe and glows in one part more and in another less.</p>
+          </div>
+
+          <ul class="domains-cards">
+            <li class="domain-slide active" data-domain="1">
+              <a href="#starry-posts-stage" class="domain-card" data-domain-filter="graphics">
+                <div class="domain-card-head">
+                  <span>01</span>
+                  <span>Vulkan / GLSL</span>
+                </div>
+                <div class="domain-art" aria-hidden="true">
+                  <svg viewBox="0 0 240 240" width="196" height="196">
+                    <circle cx="120" cy="120" r="86" fill="#eef8fd"/>
+                    <polygon points="120,38 200,176 40,176" fill="none" stroke="#005be2" stroke-width="3.5"/>
+                    <polygon points="120,68 174,162 66,162" fill="#029eeb" opacity="0.22"/>
+                    <line x1="28" y1="115" x2="120" y2="115" stroke="#0029b9" stroke-width="3"/>
+                    <line x1="120" y1="115" x2="208" y2="76" stroke="#ff5c8a" stroke-width="3"/>
+                    <line x1="120" y1="115" x2="210" y2="148" stroke="#029eeb" stroke-width="3"/>
+                    <circle cx="120" cy="115" r="6" fill="#0029b9"/>
+                  </svg>
+                </div>
+                <div class="domain-card-foot">
+                  <h3>计算机图形学</h3>
+                  <p>实时阴影、着色器管线与 Piccolo 引擎实践。</p>
+                </div>
+              </a>
+            </li>
+
+            <li class="domain-slide" data-domain="2">
+              <a href="#starry-posts-stage" class="domain-card" data-domain-filter="graphics">
+                <div class="domain-card-head">
+                  <span>02</span>
+                  <span>3DGS / Diff-Render</span>
+                </div>
+                <div class="domain-art" aria-hidden="true">
+                  <svg viewBox="0 0 240 240" width="196" height="196">
+                    <circle cx="120" cy="120" r="86" fill="#f1f3ff"/>
+                    <ellipse cx="120" cy="120" rx="74" ry="33" transform="rotate(-24 120 120)" fill="#6d78f9" opacity="0.22" stroke="#3f4ce0" stroke-width="3"/>
+                    <ellipse cx="120" cy="120" rx="74" ry="33" transform="rotate(32 120 120)" fill="#2ef2ff" opacity="0.22" stroke="#029eeb" stroke-width="3"/>
+                    <circle cx="120" cy="120" r="20" fill="#3f4ce0"/>
+                  </svg>
+                </div>
+                <div class="domain-card-foot">
+                  <h3>可微与逆向渲染</h3>
+                  <p>梯度反传、材质光照解耦与三维高斯表示。</p>
+                </div>
+              </a>
+            </li>
+
+            <li class="domain-slide" data-domain="3">
+              <a href="#starry-posts-stage" class="domain-card" data-domain-filter="math">
+                <div class="domain-card-head">
+                  <span>03</span>
+                  <span>SO(3) / Eigen</span>
+                </div>
+                <div class="domain-art" aria-hidden="true">
+                  <svg viewBox="0 0 240 240" width="196" height="196">
+                    <circle cx="120" cy="120" r="86" fill="#edf9f5"/>
+                    <polygon points="120,44 190,85 190,161 120,200 50,161 50,85" fill="none" stroke="#0b8a6a" stroke-width="3"/>
+                    <line x1="120" y1="44" x2="120" y2="200" stroke="#029eeb" stroke-width="2" stroke-dasharray="5 4"/>
+                    <line x1="50" y1="85" x2="190" y2="161" stroke="#0b8a6a" stroke-width="2"/>
+                    <line x1="190" y1="85" x2="50" y2="161" stroke="#0b8a6a" stroke-width="2"/>
+                    <circle cx="120" cy="122" r="7" fill="#0b8a6a"/>
+                  </svg>
+                </div>
+                <div class="domain-card-foot">
+                  <h3>三维重建与数学</h3>
+                  <p>多视图几何、罗德里格斯公式与四元数旋转推导。</p>
+                </div>
+              </a>
+            </li>
+
+            <li class="domain-slide" data-domain="4">
+              <a href="#starry-posts-stage" class="domain-card" data-domain-filter="cpp">
+                <div class="domain-card-head">
+                  <span>04</span>
+                  <span>C++ / STL</span>
+                </div>
+                <div class="domain-art" aria-hidden="true">
+                  <svg viewBox="0 0 240 240" width="196" height="196">
+                    <circle cx="120" cy="120" r="86" fill="#eff3f7"/>
+                    <rect x="60" y="60" width="120" height="120" transform="rotate(15 120 120)" fill="none" stroke="#1d384a" stroke-width="3"/>
+                    <rect x="78" y="78" width="84" height="84" transform="rotate(-12 120 120)" fill="#029eeb" opacity="0.2" stroke="#005be2" stroke-width="3"/>
+                    <circle cx="120" cy="120" r="12" fill="#1d384a"/>
+                  </svg>
+                </div>
+                <div class="domain-card-foot">
+                  <h3>C++ 与日常笔记</h3>
+                  <p>C++ Primer 笔记、STL 容器整理与算法题记录。</p>
+                </div>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 3. 星空文章区：“全部文章”下滑渐隐 -> 2D 扁平卡片网格 ============ -->
+    <section class="starry-section" id="posts">
+      <div class="starry-backdrop" id="starry-backdrop" aria-hidden="true">
+        <canvas class="stars-canvas" id="stars-canvas"></canvas>
+        <div class="starry-grain"></div>
+      </div>
+
+      <!-- 阶段一：纯粹夜空中的“全部文章”标题与诗句（无星环、无中心亮点），下滑自然隐去 -->
+      <div class="starry-intro-runway" id="starry-intro-runway">
+        <div class="starry-intro-sticky">
+          <div class="starry-hero" id="starry-hero">
+            <h2 class="starry-only-title">全部文章</h2>
+            <p class="starry-epigraph">I saw within Its depth how It conceives all things in a single volume bound by Love, of which the universe is the scattered leaves.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 阶段二：2D 扁平文章卡片网格（静态预置 1:1 同结构骨架屏，杜绝加载跳动） -->
+      <div class="starry-posts-stage" id="starry-posts-stage">
+        <div class="wrapper">
+          <div class="flat-posts-toolbar">
+            <div class="flat-filter-bar" role="tablist" aria-label="文章分类">
+              <button type="button" class="flat-filter-btn active" data-filter="all">全部</button>
+              <button type="button" class="flat-filter-btn" data-filter="graphics">图形学</button>
+              <button type="button" class="flat-filter-btn" data-filter="math">数学</button>
+              <button type="button" class="flat-filter-btn" data-filter="cpp">C++ / 算法</button>
+              <button type="button" class="flat-filter-btn" data-filter="notes">随笔</button>
+            </div>
+          </div>
+
+          <ul class="flat-posts-grid" id="flat-posts-grid" aria-busy="true">
+            <!-- 6 张与真实卡片结构完全一致的骨架屏 (#10) -->
+            <li class="flat-post-item"><div class="flat-post-card is-skeleton"><div class="fp-meta"><span class="sk-line sk-w30"></span><span class="sk-line sk-w24"></span></div><div class="sk-line sk-title"></div><div class="sk-line sk-desc1"></div><div class="sk-line sk-desc2"></div></div></li>
+            <li class="flat-post-item"><div class="flat-post-card is-skeleton"><div class="fp-meta"><span class="sk-line sk-w30"></span><span class="sk-line sk-w24"></span></div><div class="sk-line sk-title"></div><div class="sk-line sk-desc1"></div><div class="sk-line sk-desc2"></div></div></li>
+            <li class="flat-post-item"><div class="flat-post-card is-skeleton"><div class="fp-meta"><span class="sk-line sk-w30"></span><span class="sk-line sk-w24"></span></div><div class="sk-line sk-title"></div><div class="sk-line sk-desc1"></div><div class="sk-line sk-desc2"></div></div></li>
+            <li class="flat-post-item"><div class="flat-post-card is-skeleton"><div class="fp-meta"><span class="sk-line sk-w30"></span><span class="sk-line sk-w24"></span></div><div class="sk-line sk-title"></div><div class="sk-line sk-desc1"></div><div class="sk-line sk-desc2"></div></div></li>
+            <li class="flat-post-item"><div class="flat-post-card is-skeleton"><div class="fp-meta"><span class="sk-line sk-w30"></span><span class="sk-line sk-w24"></span></div><div class="sk-line sk-title"></div><div class="sk-line sk-desc1"></div><div class="sk-line sk-desc2"></div></div></li>
+            <li class="flat-post-item"><div class="flat-post-card is-skeleton"><div class="fp-meta"><span class="sk-line sk-w30"></span><span class="sk-line sk-w24"></span></div><div class="sk-line sk-title"></div><div class="sk-line sk-desc1"></div><div class="sk-line sk-desc2"></div></div></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 底部 4 层白色波浪：承接星空渐变色，与文章页/简历页波浪自然衔接 -->
+      <div class="wave-divider starry-bottom-waves" id="starry-bottom-waves" aria-hidden="true">
+        <svg class="waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+          viewBox="0 24 150 28" preserveAspectRatio="none">
+          <defs>
+            <path id="starry-gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" />
+          </defs>
+          <g class="parallax">
+            <use xlink:href="#starry-gentle-wave" x="48" y="0" fill="rgba(255,255,255,0.28)" />
+            <use xlink:href="#starry-gentle-wave" x="48" y="3" fill="rgba(255,255,255,0.52)" />
+            <use xlink:href="#starry-gentle-wave" x="48" y="5" fill="rgba(255,255,255,0.78)" />
+            <use xlink:href="#starry-gentle-wave" x="48" y="7" fill="#ffffff" />
+          </g>
+        </svg>
+      </div>
+    </section>
+  </main>
+
+  <footer class="minimal-footer">
+    <p>© 2024–2026 Meltlis</p>
+  </footer>
+
+  <!-- 首页跨板块潮汐过渡层（About <-> Highlights <-> Posts 涨潮/落潮丝滑切换，零生硬长滚） -->
+  <div class="nav-tide-stage" id="nav-tide-stage" hidden aria-hidden="true">
+    <div class="nav-tide-veil" id="nav-tide-veil"></div>
+    <div class="nav-tide-sheet" id="nav-tide-sheet">
+      <div class="wave-divider nav-tide-waves" aria-hidden="true">
+        <svg class="waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+          viewBox="0 24 150 28" preserveAspectRatio="none">
+          <defs>
+            <path id="nav-gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" />
+          </defs>
+          <g class="parallax">
+            <use xlink:href="#nav-gentle-wave" x="48" y="0" fill="var(--nt-w1, rgba(2, 20, 118, 0.30))" />
+            <use xlink:href="#nav-gentle-wave" x="48" y="3" fill="var(--nt-w2, rgba(2, 20, 118, 0.55))" />
+            <use xlink:href="#nav-gentle-wave" x="48" y="5" fill="var(--nt-w3, rgba(2, 20, 118, 0.80))" />
+            <use xlink:href="#nav-gentle-wave" x="48" y="7" fill="var(--nt-w4, #021476)" />
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- 站内零刷新子页视图（文章详情 & Resume）：彻底消除跨页加载闪烁，星空与导航栏全程物理常驻 -->
+  <div class="spa-subpage" id="spa-subpage" hidden aria-hidden="true">
+    <div class="reading-progress" id="spa-reading-progress"></div>
+
+    <section class="sub-hero" id="spa-sub-hero">
+      <div class="sub-hero-sky" id="spa-sub-sky" aria-hidden="true">
+        <div class="sub-hero-grad" id="spa-sub-grad"></div>
+        <canvas class="sub-hero-stars" id="spa-sub-stars"></canvas>
+      </div>
+      <div class="wrapper sub-hero-inner" id="spa-sub-inner">
+        <h1 id="spa-title"></h1>
+        <p class="sub-hero-sub" id="spa-meta"></p>
+      </div>
+    </section>
+
+    <div class="subpage-sheet" id="spa-sheet">
+      <div class="wave-divider subpage-top-waves" aria-hidden="true">
+        <svg class="waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+          viewBox="0 24 150 28" preserveAspectRatio="none">
+          <defs>
+            <path id="spa-gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" />
+          </defs>
+          <g class="parallax">
+            <use xlink:href="#spa-gentle-wave" x="48" y="0" fill="rgba(255,255,255,0.28)" />
+            <use xlink:href="#spa-gentle-wave" x="48" y="3" fill="rgba(255,255,255,0.52)" />
+            <use xlink:href="#spa-gentle-wave" x="48" y="5" fill="rgba(255,255,255,0.78)" />
+            <use xlink:href="#spa-gentle-wave" x="48" y="7" fill="#ffffff" />
+          </g>
+        </svg>
+      </div>
+
+      <main class="subpage-main" id="spa-main">
+        <div class="wrapper subpage-body-reveal" id="spa-body-wrap">
+          <div class="subpage-back-bar">
+            <a href="index.html" class="subpage-back-btn" id="spa-back-btn" data-spa-back>
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.833 10H4.167m0 0L9.167 5m-5 5 5 5"/>
+              </svg>
+              <span>返回</span>
+            </a>
+          </div>
+
+          <div class="article-shell" id="spa-article-shell">
+            <div class="article-card">
+              <article class="prose" id="spa-prose"></article>
+              <nav class="post-nav-cards" id="spa-post-nav" aria-label="相邻文章"></nav>
+            </div>
+
+            <aside class="toc-aside" id="spa-toc-aside" aria-label="目录">
+              <div class="toc-sticky">
+                <p class="toc-title">On this page</p>
+                <ul class="toc-list" id="spa-toc-list"></ul>
+              </div>
+            </aside>
+          </div>
+
+          <div class="resume-empty-sheet" id="spa-resume-sheet" hidden aria-label="简历待更新"></div>
+        </div>
+      </main>
+
+      <footer class="clean-light-footer subpage-body-reveal" id="spa-footer">
+        <div class="wrapper clean-footer-inner">
+          <span>© 2024–2026 Meltlis</span>
+          <a href="index.html" id="spa-footer-back" data-spa-back>← 返回全部文章</a>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <button type="button" class="to-top-btn" id="to-top-btn" aria-label="回到顶部"></button>
+
+  <script src="js/water-shader.js?v=20261231j"></script>
+  <script src="js/caustics-shader.js?v=20261231j"></script>
+  <script src="js/posts-data.js?v=20261231j"></script>
+  <script src="js/starry-posts.js?v=20261231j"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="window.__renderPostMath && window.__renderPostMath()"></script>
+  <script src="js/main.js?v=20261231j"></script>
+</body>
+</html>
