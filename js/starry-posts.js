@@ -22,7 +22,6 @@
   if (!section || !gridContainer) return;
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let windowFocused = document.hasFocus ? document.hasFocus() : true;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const smoothstep = (e0, e1, x) => {
     const t = clamp((x - e0) / Math.max(0.0001, e1 - e0), 0, 1);
@@ -48,7 +47,6 @@
 
   function syncHighlightVideos() {
     const blocked = document.hidden
-      || !windowFocused
       || reduceMotion
       || document.documentElement.classList.contains('spa-subpage-open');
 
@@ -288,7 +286,7 @@
   const STAR_FRAME_INTERVAL_MS = 41.6; // 24 FPS gentle twinkle saves ~80% canvas bandwidth vs 120Hz
 
   function isHomeStarfieldAllowed() {
-    if (document.hidden || !windowFocused) return false;
+    if (document.hidden) return false;
     if (document.documentElement.classList.contains('spa-subpage-open')) return false;
     return (domStarsVisible && domStarMix > 0.004) || postsStarsVisible;
   }
@@ -427,15 +425,6 @@
     syncHighlightVideos();
     if (!document.hidden) updateStarryOnScroll();
   });
-  window.addEventListener('focus', () => {
-    windowFocused = true;
-    syncHighlightVideos();
-    startStars();
-  }, { passive: true });
-  window.addEventListener('blur', () => {
-    windowFocused = false;
-    syncHighlightVideos();
-  }, { passive: true });
 
   window.__meltlisPaintHomeStarsNow = () => {
     resizeStars();

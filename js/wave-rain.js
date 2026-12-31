@@ -34,9 +34,11 @@
     return t * t * (3 - 2 * t);
   };
 
+  const forceRainPreview = /[?&]rain=1\b/.test(location.search);
+  const forceRainOff = /[?&]rain=0\b/.test(location.search);
+
   let raining = false;
   let fadeAlpha = 0;
-  let windowFocused = document.hasFocus ? document.hasFocus() : true;
   let rafId = 0;
   let lastTickMs = 0;
   let lastDrawMs = 0;
@@ -148,9 +150,9 @@
       y,
       vx: speed * slant,
       vy: speed,
-      len: (13 + Math.random() * 13) * (0.75 + depth * 0.38),
-      width: 0.8 + depth * 0.52,
-      alpha: 0.24 + depth * 0.28,
+      len: (14 + Math.random() * 14) * (0.78 + depth * 0.38),
+      width: 0.95 + depth * 0.55,
+      alpha: 0.34 + depth * 0.34,
       depth,
       depthU,
     };
@@ -254,9 +256,9 @@
       if (d.y < -d.len || d.x < -40 || d.x > w + 40) continue;
 
       const visWaveY = getVisibleWaveSurfaceY(st, d.x);
-      // On Hero ('blue'), keep rain streaks faded out until right above the wave horizon (zero streaks up in the sky!)
-      const fadeStart = mode === 'blue' ? Math.max(4, visWaveY - 36) : 6;
-      const fadeEnd = mode === 'blue' ? Math.max(fadeStart + 18, visWaveY - 4) : (h * 0.30);
+      // On Hero ('blue'), fade rain in smoothly across ~54px above the wave horizon (below profile/experience cards)
+      const fadeStart = mode === 'blue' ? Math.max(2, visWaveY - 54) : 6;
+      const fadeEnd = mode === 'blue' ? Math.max(fadeStart + 20, visWaveY - 8) : (h * 0.28);
       const topFade = smoothstep(fadeStart, fadeEnd, d.y);
       const a = d.alpha * topFade * stageAlpha;
       if (a <= 0.012) continue;
@@ -299,21 +301,21 @@
       const liveMinY = getVisibleWaveSurfaceY(st, sp.x) + 5;
       const drawY = Math.max(sp.y, Math.min(st.h - 4, liveMinY));
 
-      const rx = 1.8 + Math.pow(p, 0.72) * sp.maxRx;
-      const ry = Math.max(0.55, rx * 0.21);
-      const ringAlpha = (1 - p) * Math.sin(Math.min(1, p * 2.5) * (Math.PI * 0.5)) * 0.62 * stageAlpha;
+      const rx = 2.0 + Math.pow(p, 0.72) * sp.maxRx;
+      const ry = Math.max(0.65, rx * 0.22);
+      const ringAlpha = (1 - p) * Math.sin(Math.min(1, p * 2.5) * (Math.PI * 0.5)) * 0.76 * stageAlpha;
       if (ringAlpha <= 0.01) continue;
 
       if (mode === 'blue') {
         ctx.strokeStyle = sp.onSolidWater
-          ? `rgba(244, 252, 255, ${ringAlpha.toFixed(3)})`
-          : `rgba(230, 249, 255, ${(ringAlpha * 0.92).toFixed(3)})`;
+          ? `rgba(248, 253, 255, ${ringAlpha.toFixed(3)})`
+          : `rgba(235, 250, 255, ${(ringAlpha * 0.94).toFixed(3)})`;
       } else {
         ctx.strokeStyle = sp.onSolidWater
-          ? `rgba(116, 196, 248, ${(ringAlpha * 0.85).toFixed(3)})`
-          : `rgba(245, 252, 255, ${ringAlpha.toFixed(3)})`;
+          ? `rgba(116, 196, 248, ${(ringAlpha * 0.88).toFixed(3)})`
+          : `rgba(248, 253, 255, ${ringAlpha.toFixed(3)})`;
       }
-      ctx.lineWidth = Math.max(0.65, 1.05 * (1 - p * 0.45));
+      ctx.lineWidth = Math.max(0.75, 1.2 * (1 - p * 0.42));
       ctx.beginPath();
       ctx.ellipse(sp.x, drawY, rx, ry, 0, 0, Math.PI * 2);
       ctx.stroke();
@@ -349,8 +351,14 @@
     ctx.restore();
   }
 
+  function checkInViewportNow(el) {
+    const r = el.getBoundingClientRect();
+    const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+    return r.height > 0 && r.bottom > -20 && r.top < vh + 20;
+  }
+
   function hasAnyRunnableStage() {
-    if (!raining || document.hidden || !windowFocused) return false;
+    if (!raining || document.hidden) return false;
     for (let i = 0; i < stages.length; i++) {
       if (isStageActive(stages[i])) return true;
     }
@@ -404,26 +412,25 @@
       return;
     }
 
-    fadeAlpha = 0.08;
+    fadeAlpha = 0.22;
     stages.forEach((st) => {
       st.canvas.hidden = false;
       st.splashes.length = 0;
       st.beads.length = 0;
       resizeStage(st);
+      st.inView = checkInViewportNow(st.canvas);
     });
     ensureLoop();
   }
 
-  function roll(isInitialBoot = false) {
-    if (isInitialBoot) {
-      if (/[?&]rain=1\b/.test(location.search)) {
-        setRaining(true);
-        return true;
-      }
-      if (/[?&]rain=0\b/.test(location.search)) {
-        setRaining(false);
-        return false;
-      }
+  function roll() {
+    if (forceRainPreview) {
+      setRaining(true);
+      return true;
+    }
+    if (forceRainOff) {
+      setRaining(false);
+      return false;
     }
     const hit = Math.random() < RAIN_PROBABILITY;
     setRaining(hit);
@@ -444,23 +451,31 @@
   }
 
   window.addEventListener('resize', () => {
-    if (raining) stages.forEach(resizeStage);
+    if (raining) {
+      stages.forEach((st) => {
+        resizeStage(st);
+        st.inView = checkInViewportNow(st.canvas);
+      });
+      ensureLoop();
+    }
+  }, { passive: true });
+  window.addEventListener('scroll', () => {
+    if (raining) {
+      stages.forEach((st) => { st.inView = checkInViewportNow(st.canvas); });
+      ensureLoop();
+    }
   }, { passive: true });
   document.addEventListener('visibilitychange', ensureLoop);
-  window.addEventListener('focus', () => {
-    windowFocused = true;
-    ensureLoop();
-  }, { passive: true });
-  window.addEventListener('blur', () => {
-    windowFocused = false;
-  }, { passive: true });
 
   window.WaveRain = {
-    roll: () => roll(false),
+    roll: () => roll(),
     setRaining,
-    sync: ensureLoop,
+    sync: () => {
+      if (raining) stages.forEach((st) => { st.inView = checkInViewportNow(st.canvas); });
+      ensureLoop();
+    },
     isRaining: () => raining,
   };
 
-  roll(true);
+  roll();
 })();

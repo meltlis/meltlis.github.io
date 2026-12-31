@@ -230,19 +230,10 @@
     history.replaceState(null, '', location.pathname + location.hash);
   }
 
-  /* ---------- 1b. Thermal Power Saving: Pause Off-Screen & Unfocused SVG Waves ---------- */
-  let isWindowFocused = document.hasFocus ? document.hasFocus() : true;
+  /* ---------- 1b. Thermal Power Saving: Pause Off-Screen & Hidden-Tab SVG Waves ---------- */
   const syncWindowBlurClass = () => {
-    document.documentElement.classList.toggle('is-window-blurred', !isWindowFocused || document.hidden);
+    document.documentElement.classList.toggle('is-window-blurred', document.hidden);
   };
-  window.addEventListener('focus', () => {
-    isWindowFocused = true;
-    syncWindowBlurClass();
-  }, { passive: true });
-  window.addEventListener('blur', () => {
-    isWindowFocused = false;
-    syncWindowBlurClass();
-  }, { passive: true });
   document.addEventListener('visibilitychange', syncWindowBlurClass);
 
   if ('IntersectionObserver' in window) {
@@ -868,7 +859,7 @@
     }
 
     function canAnimate() {
-      return active && headerInViewport && !document.hidden && isWindowFocused && !reduceMotion;
+      return active && headerInViewport && !document.hidden && !reduceMotion;
     }
 
     function loop(nowMs) {
@@ -901,7 +892,6 @@
       if (canAnimate() && !raf) raf = requestAnimationFrame(loop);
     };
     document.addEventListener('visibilitychange', resumeIfAllowed);
-    window.addEventListener('focus', resumeIfAllowed, { passive: true });
 
     return {
       start() {

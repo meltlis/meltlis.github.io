@@ -236,14 +236,13 @@
   };
 
   let visible = false;
-  let windowFocused = document.hasFocus ? document.hasFocus() : true;
   let rafId = 0;
   let lastDrawMs = 0;
   const FRAME_INTERVAL_MS = 33.3; // 30 FPS ambient wave drift (cuts 120Hz ProMotion GPU load by 4x)
   const t0 = performance.now() * 0.001;
 
   function shouldAnimate() {
-    if (!visible || document.hidden || !windowFocused) return false;
+    if (!visible || document.hidden) return false;
     if (document.documentElement.classList.contains('spa-subpage-open')) return false;
     // Sleep when not submerged yet (at About top) or already in deep starry abyss (abyssEnvelope == 0)
     if (state.submerge <= 0.004 || state.depth >= 0.94) return false;
@@ -306,13 +305,6 @@
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) ensureRunning();
   });
-  window.addEventListener('focus', () => {
-    windowFocused = true;
-    ensureRunning();
-  }, { passive: true });
-  window.addEventListener('blur', () => {
-    windowFocused = false;
-  }, { passive: true });
 
   window.CausticsEngine = {
     update({ progress = 0, submerge = 0, pin = 0 }) {
