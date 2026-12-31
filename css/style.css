@@ -143,7 +143,7 @@ html.is-loading .water-stage:not(.receded) {
   z-index: 300;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 24px;
   padding: 20px max(6vw, calc((100vw - var(--container-max)) / 2));
   background: transparent;
