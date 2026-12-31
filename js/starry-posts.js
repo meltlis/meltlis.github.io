@@ -65,18 +65,37 @@
     });
   }
 
+  function parsePostSortKey(post) {
+    const raw = String((post && (post.sortDate || post.date)) || '');
+    if (/至今|present/i.test(raw)) return 99999999;
+    const m = raw.match(/(\d{4})\D+(\d{1,2})(?:\D+(\d{1,2}))?/);
+    if (!m) return 0;
+    const y = Number(m[1]) || 0;
+    const mo = Number(m[2]) || 1;
+    const d = Number(m[3]) || 1;
+    return y * 10000 + mo * 100 + d;
+  }
+
   function renderHighlightsShowcase() {
     if (!domainsCardsEl || !POSTS.length) return;
 
-    const featured = POSTS.filter((p) => Boolean(p.highlight));
-    const featuredSlugs = new Set(featured.map((p) => p.slug));
-    // Trailing 3 latest works strictly exclude any post already shown in Featured Highlights!
-    const latestThree = POSTS.filter((p) => !featuredSlugs.has(p.slug)).slice(0, 3);
+    const featured = POSTS
+      .filter((p) => Boolean(p.highlight))
+      .map((post, i) => ({ post, isFeatured: true, groupNum: i + 1 }));
+    const featuredSlugs = new Set(featured.map((x) => x.post.slug));
+
+    // Trailing 3 latest works: exclude Featured Highlights, sort independently by date desc, and number 01..03 independently!
+    const latestThree = POSTS
+      .filter((p) => !featuredSlugs.has(p.slug))
+      .slice()
+      .sort((a, b) => parsePostSortKey(b) - parsePostSortKey(a))
+      .slice(0, 3)
+      .map((post, i) => ({ post, isFeatured: false, groupNum: i + 1 }));
+
     const showcase = [...featured, ...latestThree];
 
-    domainsCardsEl.innerHTML = showcase.map((post, idx) => {
-      const num = String(idx + 1).padStart(2, '0');
-      const isFeatured = Boolean(post.highlight);
+    domainsCardsEl.innerHTML = showcase.map(({ post, isFeatured, groupNum }, idx) => {
+      const num = String(groupNum).padStart(2, '0');
       const parsed = extractFirstImageAndExcerpt(post.html);
       const videoSrc = post.video || '';
       const imgSrc = !videoSrc ? (post.cover || parsed.img || '') : '';
