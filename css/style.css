@@ -55,9 +55,6 @@ html {
   -webkit-text-size-adjust: 100%;
   scrollbar-gutter: stable;
 }
-html.is-loading {
-  overflow: hidden;
-}
 
 body {
   position: relative;
@@ -95,6 +92,28 @@ body {
 html.spa-subpage-open main .waves .parallax > use,
 html.is-window-blurred .waves .parallax > use {
   animation-play-state: paused !important;
+}
+
+/* 5% Easter Egg: Gentle Rain & Wave-Crest Splashes on the 3 Wave Horizons */
+.wave-rain-canvas {
+  position: absolute;
+  left: 0;
+  right: 0;
+  width: 100%;
+  pointer-events: none;
+  z-index: 6;
+}
+.wave-rain-canvas.is-hero-rain {
+  top: -88px;
+  height: 168px;
+}
+.wave-rain-canvas.is-bottom-rain {
+  bottom: 0;
+  height: 176px;
+}
+.wave-rain-canvas.is-subpage-rain {
+  bottom: 0;
+  height: 184px;
 }
 
 @keyframes move-waves {

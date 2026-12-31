@@ -48,7 +48,8 @@
 
   function settleHeroImmediate() {
     runToken++;
-    document.documentElement.classList.remove('is-loading');
+    document.documentElement.classList.remove('is-loading', 'ebb-to-about', 'ebb-prepaint');
+    document.documentElement.style.backgroundColor = '';
     if (waterStage) {
       waterStage.style.transform = '';
       waterStage.classList.add('receded');
@@ -58,8 +59,16 @@
     if (heroInfo) heroInfo.classList.add('revealed');
     if (header) header.classList.remove('is-hidden-intro');
     if (scrollBox) scrollBox.classList.add('show');
+    sessionStorage.setItem('meltlis_intro_v2', '1');
     layoutDomains();
     onScroll();
+  }
+
+  function interruptIntroIfRunning() {
+    if (document.documentElement.classList.contains('is-loading')
+      || document.documentElement.classList.contains('ebb-to-about')) {
+      settleHeroImmediate();
+    }
   }
 
   function waitForLoad() {
@@ -117,13 +126,15 @@
     }
 
     const alreadySkipped = document.documentElement.classList.contains('skip-intro');
-    if (alreadySkipped || reduceMotion) {
+    if (alreadySkipped || reduceMotion || window.scrollY > 48) {
       sessionStorage.setItem('meltlis_intro_v2', '1');
       settleHeroImmediate();
       return;
     }
 
     const myToken = ++runToken;
+    // Mark intro seen immediately so refreshing mid-animation never traps or replays unexpectedly!
+    sessionStorage.setItem('meltlis_intro_v2', '1');
     document.documentElement.classList.add('is-loading');
     // Shore ocean stays at bottom 1/3 (initially white waves + white water); upper 2/3 starts as starry sky
     waterStage.classList.add('receded');
@@ -193,6 +204,9 @@
     if (window.WaterEngine && typeof window.WaterEngine.resetToStarryNight === 'function') {
       window.WaterEngine.resetToStarryNight();
     }
+    if (window.WaveRain && typeof window.WaveRain.roll === 'function') {
+      window.WaveRain.roll();
+    }
     void waterStage.offsetHeight;
     [waterStage, header, scrollBox].forEach((el) => { if (el) el.style.transition = ''; });
 
@@ -248,6 +262,9 @@
     }
     if (typeof window.__meltlisSyncHomeMediaPower === 'function') {
       window.__meltlisSyncHomeMediaPower();
+    }
+    if (window.WaveRain && typeof window.WaveRain.sync === 'function') {
+      window.WaveRain.sync();
     }
   }
 
@@ -470,6 +487,10 @@
 
   // Silky Tide Choreography between Homepage Sections (About <-> Highlights <-> Posts) — zero violent long-distance scroll!
   function runHomeSectionTideTransition(fromSec, toSec) {
+    interruptIntroIfRunning();
+    if (window.WaveRain && typeof window.WaveRain.roll === 'function' && fromSec !== toSec) {
+      window.WaveRain.roll();
+    }
     const destY = computeHomeSectionTargetY(toSec);
     if (reduceMotion || !navTideStage || fromSec === toSec) {
       navLockUntil = performance.now() + 860;
@@ -712,6 +733,10 @@
   }
 
   function onScroll() {
+    if (document.documentElement.classList.contains('is-loading') && window.scrollY > 40) {
+      settleHeroImmediate();
+      return;
+    }
     if (homeTideBusy || spaState === 'open' || spaState === 'rising' || spaState === 'swapping') return;
     const y = window.scrollY;
     const vh = Math.max(1, window.innerHeight);
@@ -1127,6 +1152,10 @@
   // Open Article or Resume in-place with zero page reload & synchronous rising white tide!
   function openSpaSubpage(kind, slug, pushHistory) {
     if (!spaEl || !spaSheet || !spaSubHero) return;
+    interruptIntroIfRunning();
+    if (window.WaveRain && typeof window.WaveRain.roll === 'function') {
+      window.WaveRain.roll();
+    }
     cancelSmoothScroll();
     spaState = 'rising';
 
@@ -1134,6 +1163,12 @@
     savedHomeScrollY = Math.round(window.scrollY);
     savedHomeSection = getCurrentHomeSection();
     savedVisibleBottomWaveY = null;
+    try {
+      sessionStorage.setItem('meltlis_return_ctx', JSON.stringify({
+        section: savedHomeSection,
+        scrollY: savedHomeScrollY,
+      }));
+    } catch (_) {}
 
     const starState = window.__meltlisStarState || null;
     activeStarOffset = (savedHomeSection === 'posts' && starState)
@@ -1276,6 +1311,9 @@
   // Switch between Subpages in-place (Post <-> Resume, or Newer / Older Post): Gentle Tide Breath!
   function swapSpaSubpage(nextKind, nextSlug, pushHistory) {
     if (!spaEl || !spaSheet || !spaSubHero) return;
+    if (window.WaveRain && typeof window.WaveRain.roll === 'function') {
+      window.WaveRain.roll();
+    }
     cancelSmoothScroll();
     spaState = 'swapping';
 
@@ -1390,6 +1428,9 @@
   // Close Article or Resume back to Homepage in-place: zero page reload, zero flash, live homepage unveiled directly!
   function closeSpaSubpage(requestedTarget, restoreSavedScroll, pushHistory) {
     if (!spaEl || !spaSheet || !spaSubHero) return;
+    if (window.WaveRain && typeof window.WaveRain.roll === 'function') {
+      window.WaveRain.roll();
+    }
     cancelSmoothScroll();
 
     const vh = Math.max(1, window.innerHeight);
@@ -1559,6 +1600,9 @@
     if (heroInfo) heroInfo.classList.remove('revealed');
     if (window.WaterEngine && typeof window.WaterEngine.resetToStarryNight === 'function') {
       window.WaterEngine.resetToStarryNight();
+    }
+    if (window.WaveRain && typeof window.WaveRain.roll === 'function') {
+      window.WaveRain.roll();
     }
     void waterStage.offsetHeight;
     waterStage.style.transition = '';

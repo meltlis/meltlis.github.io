@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <meta property="og:image" content="https://meltlis.github.io/assets/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=20261231p">
+  <link rel="stylesheet" href="css/style.css?v=20261231r">
   <script>
     (function () {
       try {
@@ -32,9 +32,8 @@
         }
       } catch (_) {}
       var force = /[?&]intro=1\b/.test(location.search);
-      var navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-      var isReload = navEntry && navEntry.type === 'reload';
-      if (!force && !isReload && sessionStorage.getItem('meltlis_intro_v2') === '1') {
+      var hasDeepHash = location.hash && location.hash !== '#top';
+      if (!force && (hasDeepHash || sessionStorage.getItem('meltlis_intro_v2') === '1')) {
         document.documentElement.classList.add('skip-intro');
         document.documentElement.classList.remove('is-loading');
       }
@@ -151,6 +150,7 @@
       <canvas id="sky-melt-canvas" class="sky-melt-canvas" aria-hidden="true"></canvas>
 
       <div class="water-stage" id="water-stage">
+        <canvas class="wave-rain-canvas is-hero-rain" data-wave-rain="blue" hidden aria-hidden="true"></canvas>
         <svg class="waves hero-waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
           viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto" aria-hidden="true">
           <defs>
@@ -234,6 +234,7 @@
 
       <!-- 底部 4 层白色波浪：承接星空渐变色，与文章页/简历页波浪自然衔接 -->
       <div class="wave-divider starry-bottom-waves" id="starry-bottom-waves" aria-hidden="true">
+        <canvas class="wave-rain-canvas is-bottom-rain" data-wave-rain="white" hidden aria-hidden="true"></canvas>
         <svg class="waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
           viewBox="0 24 150 28" preserveAspectRatio="none">
           <defs>
@@ -292,6 +293,7 @@
 
     <div class="subpage-sheet" id="spa-sheet">
       <div class="wave-divider subpage-top-waves" aria-hidden="true">
+        <canvas class="wave-rain-canvas is-subpage-rain" data-wave-rain="white" hidden aria-hidden="true"></canvas>
         <svg class="waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
           viewBox="0 24 150 28" preserveAspectRatio="none">
           <defs>
@@ -346,13 +348,14 @@
 
   <button type="button" class="to-top-btn" id="to-top-btn" aria-label="回到顶部"></button>
 
-  <script src="js/water-shader.js?v=20261231p"></script>
-  <script src="js/caustics-shader.js?v=20261231p"></script>
-  <script src="js/posts-data.js?v=20261231p"></script>
-  <script src="js/starry-posts.js?v=20261231p"></script>
+  <script src="js/water-shader.js?v=20261231r"></script>
+  <script src="js/caustics-shader.js?v=20261231r"></script>
+  <script src="js/posts-data.js?v=20261231r"></script>
+  <script src="js/starry-posts.js?v=20261231r"></script>
+  <script src="js/wave-rain.js?v=20261231r"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
     onload="window.__renderPostMath && window.__renderPostMath()"></script>
-  <script src="js/main.js?v=20261231p"></script>
+  <script src="js/main.js?v=20261231r"></script>
 </body>
 </html>

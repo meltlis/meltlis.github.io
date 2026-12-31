@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <meta property="og:image" content="https://meltlis.github.io/assets/icon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=20261231p">
+  <link rel="stylesheet" href="css/style.css?v=20261231r">
   <script>
     (function () {
       try {
@@ -76,6 +76,7 @@
   <!-- 白色潮水主体：携带顶部 4 层白浪直接涨到头图波浪位置 -->
   <div class="subpage-sheet" id="subpage-sheet">
     <div class="wave-divider subpage-top-waves" aria-hidden="true">
+      <canvas class="wave-rain-canvas is-subpage-rain" data-wave-rain="white" hidden aria-hidden="true"></canvas>
       <svg class="waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
         viewBox="0 24 150 28" preserveAspectRatio="none">
         <defs>
@@ -114,6 +115,7 @@
 
   <button type="button" class="to-top-btn" id="to-top-btn" aria-label="回到顶部"></button>
 
-  <script src="js/main.js?v=20261231p"></script>
+  <script src="js/wave-rain.js?v=20261231r"></script>
+  <script src="js/main.js?v=20261231r"></script>
 </body>
 </html>
