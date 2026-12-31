@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Deep nocturnal backdrop matching the Dark Side of the Moon aesthetic & blog's starry palette -->
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#050b18"/>
+      <stop offset="55%" stop-color="#081226"/>
+      <stop offset="100%" stop-color="#0b1a36"/>
+    </linearGradient>
+
+    <!-- Subtle clip for rounded app-icon squircle -->
+    <clipPath id="badge-clip">
+      <rect x="0" y="0" width="512" height="512" rx="112" ry="112"/>
+    </clipPath>
+
+    <!-- Incoming white light ray glow -->
+    <linearGradient id="in-beam" x1="0%" y1="60%" x2="100%" y2="45%">
+      <stop offset="0%" stop-color="#dbeeff" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="1"/>
+    </linearGradient>
+
+    <!-- Internal refracted white-to-prism dispersion glow -->
+    <linearGradient id="inner-fan" x1="0%" y1="50%" x2="100%" y2="55%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96"/>
+      <stop offset="55%" stop-color="#d8f0ff" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#8ed8ff" stop-opacity="0.16"/>
+    </linearGradient>
+
+    <!-- Prism glass edge gradient -->
+    <linearGradient id="prism-edge" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#cfeaff"/>
+      <stop offset="100%" stop-color="#7ec4f8"/>
+    </linearGradient>
+
+    <!-- Prism glass dark body fill -->
+    <linearGradient id="prism-fill" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#0c1c38" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#050c1b" stop-opacity="0.96"/>
+    </linearGradient>
+
+    <!-- Soft ambient glow around refraction points -->
+    <radialGradient id="entry-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.85"/>
+      <stop offset="45%" stop-color="#9edbff" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#9edbff" stop-opacity="0"/>
+    </radialGradient>
+
+    <filter id="beam-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <g clip-path="url(#badge-clip)">
+    <!-- Dark midnight backdrop -->
+    <rect x="0" y="0" width="512" height="512" fill="url(#bg-grad)"/>
+
+    <!-- Incoming white light beam from left hitting left face of prism at (185, 250) -->
+    <polygon points="0,316 0,296 190,242 192,256" fill="url(#in-beam)" filter="url(#beam-glow)"/>
+
+    <!-- Outgoing 6-band rainbow dispersion spectrum fanning out from right face (312..342, 232..282) to right edge -->
+    <g filter="url(#beam-glow)">
+      <!-- Red -->
+      <polygon points="311,226 512,248 512,268 317,236" fill="#ff3b30"/>
+      <!-- Orange -->
+      <polygon points="317,236 512,268 512,288 322,246" fill="#ff9500"/>
+      <!-- Yellow -->
+      <polygon points="322,246 512,288 512,308 328,256" fill="#ffd60a"/>
+      <!-- Green -->
+      <polygon points="328,256 512,308 512,328 333,266" fill="#30d158"/>
+      <!-- Cyan-Blue -->
+      <polygon points="333,266 512,328 512,348 339,276" fill="#029eeb"/>
+      <!-- Violet -->
+      <polygon points="339,276 512,348 512,368 344,286" fill="#7c5cff"/>
+    </g>
+
+    <!-- Equilateral Glass Prism centered at x=256 -->
+    <polygon points="256,112 406,374 106,374" fill="url(#prism-fill)"/>
+
+    <!-- Internal refracted light beam expanding inside the prism -->
+    <polygon points="186,245 312,226 343,286 190,256" fill="url(#inner-fan)"/>
+
+    <!-- Subtle bright highlight at the incidence point on the left prism face -->
+    <circle cx="189" cy="249" r="24" fill="url(#entry-glow)"/>
+
+    <!-- Crisp luminous glass prism outline (thick enough to read razor-sharp at 16x16 & 32x32) -->
+    <polygon points="256,112 406,374 106,374"
+      fill="none"
+      stroke="url(#prism-edge)"
+      stroke-width="17"
+      stroke-linejoin="round"/>
+  </g>
+</svg>
